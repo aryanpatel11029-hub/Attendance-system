@@ -386,7 +386,7 @@ body {
 
 .filter-form {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.3fr 1.3fr auto auto;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
   align-items: flex-end;
 }

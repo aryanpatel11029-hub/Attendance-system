@@ -94,9 +94,93 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedDate = new Date(y, m - 1, d);
         calendarMonthDate = new Date(y, m - 1, 1);
       }
+      const filterSemType = document.getElementById('filterSemType');
+  const filterSem = document.getElementById('filterSem');
+  const filterClass = document.getElementById('filterClass');
+
+  function syncAdminSemesters() {
+    if (!filterSemType || !filterSem) return;
+    const isOdd = filterSemType.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    filterSem.innerHTML = sems
+      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
+      .join('');
+    filterSem.value = String(isOdd ? 5 : 6);
+    syncAdminClasses();
+  }
+
+  function syncAdminClasses() {
+    if (!filterSem || !filterClass) return;
+    const sem = filterSem.value || '5';
+    filterClass.innerHTML = `
+      <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-B">${sem}IT-B</option>
+    `;
+  }
+
+  if (filterSemType) {
+    filterSemType.addEventListener('change', () => {
+      syncAdminSemesters();
       renderAttendanceView();
     });
   }
+  if (filterSem) {
+    filterSem.addEventListener('change', () => {
+      syncAdminClasses();
+      renderAttendanceView();
+    });
+  }
+  if (filterClass) {
+    filterClass.addEventListener('change', renderAttendanceView);
+  }
+  syncAdminSemesters();
+
+  renderAttendanceView();
+    });
+  }
+
+  const filterSemType = document.getElementById('filterSemType');
+  const filterSem = document.getElementById('filterSem');
+  const filterClass = document.getElementById('filterClass');
+
+  function syncAdminSemesters() {
+    if (!filterSemType || !filterSem) return;
+    const isOdd = filterSemType.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    filterSem.innerHTML = sems
+      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
+      .join('');
+    filterSem.value = String(isOdd ? 5 : 6);
+    syncAdminClasses();
+  }
+
+  function syncAdminClasses() {
+    if (!filterSem || !filterClass) return;
+    const sem = filterSem.value || '5';
+    filterClass.innerHTML = `
+      <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-B">${sem}IT-B</option>
+    `;
+  }
+
+  if (filterSemType) {
+    filterSemType.addEventListener('change', () => {
+      syncAdminSemesters();
+      renderAttendanceView();
+    });
+  }
+  if (filterSem) {
+    filterSem.addEventListener('change', () => {
+      syncAdminClasses();
+      renderAttendanceView();
+    });
+  }
+  if (filterClass) {
+    filterClass.addEventListener('change', renderAttendanceView);
+  }
+  syncAdminSemesters();
 
   renderAttendanceView();
 });
@@ -108,6 +192,48 @@ function resetFilters() {
   const filterClassSelect = document.getElementById('filterClass');
   if (filterDateInput) filterDateInput.value = formatYMD(selectedDate);
   if (filterClassSelect) filterClassSelect.value = '5CE-B';
+  const filterSemType = document.getElementById('filterSemType');
+  const filterSem = document.getElementById('filterSem');
+  const filterClass = document.getElementById('filterClass');
+
+  function syncAdminSemesters() {
+    if (!filterSemType || !filterSem) return;
+    const isOdd = filterSemType.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    filterSem.innerHTML = sems
+      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
+      .join('');
+    filterSem.value = String(isOdd ? 5 : 6);
+    syncAdminClasses();
+  }
+
+  function syncAdminClasses() {
+    if (!filterSem || !filterClass) return;
+    const sem = filterSem.value || '5';
+    filterClass.innerHTML = `
+      <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-B">${sem}IT-B</option>
+    `;
+  }
+
+  if (filterSemType) {
+    filterSemType.addEventListener('change', () => {
+      syncAdminSemesters();
+      renderAttendanceView();
+    });
+  }
+  if (filterSem) {
+    filterSem.addEventListener('change', () => {
+      syncAdminClasses();
+      renderAttendanceView();
+    });
+  }
+  if (filterClass) {
+    filterClass.addEventListener('change', renderAttendanceView);
+  }
+  syncAdminSemesters();
+
   renderAttendanceView();
 }
 
@@ -138,7 +264,8 @@ function renderAttendanceView() {
     storedRecords = [];
   }
 
-  const baseStudents = (DEFAULT_STUDENTS[selectedClass] || DEFAULT_STUDENTS['5CE-B']).map((s) => ({
+  const branchFallback = selectedClass.includes('IT') ? DEFAULT_STUDENTS['5IT-B'] : DEFAULT_STUDENTS['5CE-B'];
+  const baseStudents = (DEFAULT_STUDENTS[selectedClass] || branchFallback).map((s) => ({
     ...s
   }));
 
@@ -268,6 +395,48 @@ function selectCalendarDay(y, m, d) {
   if (filterDateInput) {
     filterDateInput.value = formatYMD(selectedDate);
   }
+  const filterSemType = document.getElementById('filterSemType');
+  const filterSem = document.getElementById('filterSem');
+  const filterClass = document.getElementById('filterClass');
+
+  function syncAdminSemesters() {
+    if (!filterSemType || !filterSem) return;
+    const isOdd = filterSemType.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    filterSem.innerHTML = sems
+      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
+      .join('');
+    filterSem.value = String(isOdd ? 5 : 6);
+    syncAdminClasses();
+  }
+
+  function syncAdminClasses() {
+    if (!filterSem || !filterClass) return;
+    const sem = filterSem.value || '5';
+    filterClass.innerHTML = `
+      <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-B">${sem}IT-B</option>
+    `;
+  }
+
+  if (filterSemType) {
+    filterSemType.addEventListener('change', () => {
+      syncAdminSemesters();
+      renderAttendanceView();
+    });
+  }
+  if (filterSem) {
+    filterSem.addEventListener('change', () => {
+      syncAdminClasses();
+      renderAttendanceView();
+    });
+  }
+  if (filterClass) {
+    filterClass.addEventListener('change', renderAttendanceView);
+  }
+  syncAdminSemesters();
+
   renderAttendanceView();
 }
 

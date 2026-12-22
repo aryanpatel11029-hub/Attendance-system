@@ -56,9 +56,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Search & Class filter listeners
   const searchInput = document.getElementById('studentSearch');
+  const semTypeSelect = document.getElementById('semTypeFilter');
+  const semSelect = document.getElementById('semFilter');
   const classSelect = document.getElementById('classFilter');
+
+  function syncStudentSemOptions() {
+    if (!semTypeSelect || !semSelect) return;
+    const type = semTypeSelect.value;
+    const sems = type === 'Odd' ? [1, 3, 5, 7] : type === 'Even' ? [2, 4, 6, 8] : [1, 2, 3, 4, 5, 6, 7, 8];
+    semSelect.innerHTML =
+      '<option value="All">All Semesters (1-8)</option>' +
+      sems.map((s) => `<option value="${s}">Sem ${s} (${s % 2 === 1 ? 'Odd' : 'Even'})</option>`).join('');
+    syncStudentClassOptions();
+  }
+
+  function syncStudentClassOptions() {
+    if (!semSelect || !classSelect) return;
+    const semVal = semSelect.value;
+    const type = semTypeSelect ? semTypeSelect.value : 'All';
+    const sems =
+      semVal !== 'All'
+        ? [Number(semVal)]
+        : type === 'Odd'
+          ? [1, 3, 5, 7]
+          : type === 'Even'
+            ? [2, 4, 6, 8]
+            : [1, 2, 3, 4, 5, 6, 7, 8];
+
+    classSelect.innerHTML =
+      '<option value="All">All Classes</option>' +
+      sems.map((s) => `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`).join('');
+  }
+
   if (searchInput) searchInput.addEventListener('input', renderStudentsTable);
+  if (semTypeSelect) {
+    semTypeSelect.addEventListener('change', () => {
+      syncStudentSemOptions();
+      renderStudentsTable();
+    });
+  }
+  if (semSelect) {
+    semSelect.addEventListener('change', () => {
+      syncStudentClassOptions();
+      renderStudentsTable();
+    });
+  }
   if (classSelect) classSelect.addEventListener('change', renderStudentsTable);
+  syncStudentSemOptions();
 
   // Add Student Form
   const addForm = document.getElementById('addStudentForm');
@@ -95,8 +139,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function resetStudentFilters() {
   const searchInput = document.getElementById('studentSearch');
+  const semTypeSelect = document.getElementById('semTypeFilter');
+  const semSelect = document.getElementById('semFilter');
   const classSelect = document.getElementById('classFilter');
   if (searchInput) searchInput.value = '';
+  if (semTypeSelect) semTypeSelect.value = 'All';
+  if (semSelect) semSelect.value = 'All';
   if (classSelect) classSelect.value = 'All';
   renderStudentsTable();
 }
@@ -111,20 +159,26 @@ function deleteStudent(id, name) {
 function renderStudentsTable() {
   const students = getStudents();
   const query = (document.getElementById('studentSearch')?.value || '').toLowerCase();
+  const semType = document.getElementById('semTypeFilter')?.value || 'All';
+  const semVal = document.getElementById('semFilter')?.value || 'All';
   const selectedClass = document.getElementById('classFilter')?.value || 'All';
 
   const resetBtn = document.getElementById('resetFilterBtn');
   if (resetBtn) {
-    resetBtn.style.display = query || selectedClass !== 'All' ? 'inline-block' : 'none';
+    resetBtn.style.display = query || semType !== 'All' || semVal !== 'All' || selectedClass !== 'All' ? 'inline-block' : 'none';
   }
 
   const filtered = students.filter((st) => {
+    const semMatch = st.class.match(/^([1-8])/);
+    const stSem = semMatch ? Number(semMatch[1]) : 5;
+    const matchesSemType = semType === 'All' || (semType === 'Odd' ? stSem % 2 === 1 : stSem % 2 === 0);
+    const matchesSem = semVal === 'All' || stSem === Number(semVal);
     const matchesClass = selectedClass === 'All' || st.class === selectedClass;
     const matchesQuery =
       !query ||
       st.name.toLowerCase().includes(query) ||
       st.roll_no.toLowerCase().includes(query);
-    return matchesClass && matchesQuery;
+    return matchesSemType && matchesSem && matchesClass && matchesQuery;
   });
 
   // Update summary cards
