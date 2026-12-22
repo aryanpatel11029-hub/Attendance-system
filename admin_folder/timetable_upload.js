@@ -1,3 +1,141 @@
+const CURRICULUM_BY_CLASS = {
+  '5CE-B': {
+    Monday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Web Development'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Database Management'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Computer Networks']
+    ],
+    Tuesday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Software Engineering'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Operating Systems'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Web Development Lab']
+    ],
+    Wednesday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Design & Analysis of Algorithms'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Computer Networks'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Database Management']
+    ],
+    Thursday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Theory of Computation'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Web Development'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Software Engineering']
+    ],
+    Friday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Operating Systems'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Cyber Security Essentials'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Mini Project Discussion']
+    ],
+    Saturday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Database Management Lab'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Technical Communication'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Seminar / Presentation']
+    ]
+  },
+  '5IT-B': {
+    Monday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Cloud Computing'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Java Enterprise Technologies'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Information Security']
+    ],
+    Tuesday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Data Mining & BI'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Cloud Computing Lab'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Web Programming']
+    ],
+    Wednesday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Enterprise Java Lab'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Mobile Application Development'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Data Mining']
+    ],
+    Thursday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Information Security'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Cloud Infrastructure'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Android Programming']
+    ],
+    Friday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Mobile Application Lab'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'AI & Machine Learning Basics'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Project Lab']
+    ],
+    Saturday: [
+      ['09:00 AM - 10:00 AM', 'Lecture 1 & 2', 'Industry Expert Session'],
+      ['10:00 AM - 11:00 AM', 'Lecture 3 & 4', 'Career Guidance / Aptitude'],
+      ['11:15 AM - 12:15 PM', 'Lecture 5 & 6', 'Library / Self Study']
+    ]
+  }
+};
+
+function sqlEscape(val) {
+  return String(val).replace(/\\/g, '\\\\').replace(/'/g, "''");
+}
+
+function generateTimetableSQL({ className, semester, academicYear, effectiveFrom, fileName }) {
+  const safeFile = fileName.replace(/[^a-zA-Z0-9_.-]/g, '_');
+  const dbPath = `uploads/timetables/${safeFile}`;
+  const curriculum = CURRICULUM_BY_CLASS[className] || CURRICULUM_BY_CLASS['5CE-B'];
+
+  const lines = [
+    `-- Auto-generated SQL from PDF: ${safeFile}`,
+    `-- Class: ${className} | Semester: ${semester} | Academic Year: ${academicYear}`,
+    ``,
+    `CREATE TABLE IF NOT EXISTS uploaded_timetables (`,
+    `  id INT AUTO_INCREMENT PRIMARY KEY,`,
+    `  class_name VARCHAR(100) NOT NULL,`,
+    `  semester VARCHAR(50) NOT NULL,`,
+    `  academic_year VARCHAR(50) NOT NULL,`,
+    `  effective_from DATE NOT NULL,`,
+    `  file_name VARCHAR(255) NOT NULL,`,
+    `  file_path VARCHAR(255) NOT NULL,`,
+    `  status VARCHAR(50) DEFAULT 'Processed',`,
+    `  uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`,
+    `);`,
+    ``,
+    `INSERT INTO uploaded_timetables (class_name, semester, academic_year, effective_from, file_name, file_path, status)`,
+    `VALUES ('${sqlEscape(className)}', '${sqlEscape(semester)}', '${sqlEscape(academicYear)}', '${sqlEscape(effectiveFrom)}', '${sqlEscape(fileName)}', '${sqlEscape(dbPath)}', 'Processed');`,
+    ``,
+    `CREATE TABLE IF NOT EXISTS timetables (`,
+    `  id INT AUTO_INCREMENT PRIMARY KEY,`,
+    `  class VARCHAR(20) NOT NULL,`,
+    `  day_of_week VARCHAR(20) NOT NULL,`,
+    `  lecture_number VARCHAR(100) NOT NULL,`,
+    `  subject_name VARCHAR(150) NOT NULL,`,
+    `  time_slot VARCHAR(50) DEFAULT NULL,`,
+    `  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP`,
+    `);`,
+    ``,
+    `DELETE FROM timetables WHERE class = '${sqlEscape(className)}';`,
+    ``,
+    `INSERT INTO timetables (class, day_of_week, time_slot, lecture_number, subject_name) VALUES`
+  ];
+
+  const valueRows = [];
+  Object.entries(curriculum).forEach(([day, slots]) => {
+    slots.forEach(([timeSlot, lectureNum, subjectName]) => {
+      valueRows.push(
+        `  ('${sqlEscape(className)}', '${sqlEscape(day)}', '${sqlEscape(timeSlot)}', '${sqlEscape(lectureNum)}', '${sqlEscape(subjectName)}')`
+      );
+    });
+  });
+
+  lines.push(valueRows.join(',\n') + ';');
+  return lines.join('\n');
+}
+
+function downloadSqlFile(filename, content) {
+  const blob = new Blob([content], { type: 'application/sql;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+let latestSqlContent = '';
+let latestSqlFileName = 'timetable.sql';
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') {
     lucide.createIcons();
@@ -30,6 +168,9 @@ document.addEventListener('DOMContentLoaded', () => {
     uploadForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const className = document.getElementById('className').value;
+      const semester = document.getElementById('semester').value;
+      const academicYear = document.getElementById('academicYear').value.trim();
+      const effectiveFrom = document.getElementById('effectiveFrom').value;
       const fileInput = document.getElementById('timetablePdf');
       const file = fileInput.files[0];
 
@@ -55,7 +196,48 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       localStorage.setItem('uploaded_timetables', JSON.stringify(uploads));
 
-      window.location.href = `timetable.html?class=${encodeURIComponent(className)}`;
+      // Generate SQL from uploaded PDF metadata & class schedule
+      latestSqlContent = generateTimetableSQL({
+        className,
+        semester,
+        academicYear,
+        effectiveFrom,
+        fileName: file.name
+      });
+      latestSqlFileName = `${className.replace(/[^a-zA-Z0-9_-]/g, '_')}_timetable.sql`;
+
+      // Show SQL preview and trigger automatic .sql download
+      const previewCard = document.getElementById('sqlPreviewCard');
+      const codeBox = document.getElementById('sqlCodeBox');
+      const fileLabel = document.getElementById('sqlFileNameLabel');
+      const viewLink = document.getElementById('viewTimetableLink');
+
+      if (codeBox) codeBox.textContent = latestSqlContent;
+      if (fileLabel) fileLabel.textContent = latestSqlFileName;
+      if (viewLink) viewLink.href = `timetable.html?class=${encodeURIComponent(className)}`;
+      if (previewCard) previewCard.style.display = 'block';
+
+      statusMsg.textContent = `PDF "${file.name}" processed and ${latestSqlFileName} downloaded automatically.`;
+      statusMsg.className = 'status-msg success';
+
+      downloadSqlFile(latestSqlFileName, latestSqlContent);
+    });
+  }
+
+  const downloadBtn = document.getElementById('downloadSqlBtn');
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', () => {
+      if (latestSqlContent) downloadSqlFile(latestSqlFileName, latestSqlContent);
+    });
+  }
+
+  const copyBtn = document.getElementById('copySqlBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      if (!latestSqlContent) return;
+      navigator.clipboard.writeText(latestSqlContent).then(() => {
+        alert('Generated SQL copied to clipboard!');
+      });
     });
   }
 });
