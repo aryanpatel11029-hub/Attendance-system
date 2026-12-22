@@ -140,11 +140,45 @@ function renderTimetable() {
 
   const pdfNameEl = document.getElementById('pdfFileName');
   const pdfDateEl = document.getElementById('pdfDateLabel');
+  const viewPdfLink = document.getElementById('viewPdfLink');
+  const downloadPdfLink = document.getElementById('downloadPdfLink');
+  const downloadSqlLink = document.getElementById('downloadSqlLink');
+  const defaultPdfPath = 'uploads/timetables/1789139707_5CEIT-B_DIVISION.pdf';
+
   if (uploadedMeta) {
     if (pdfNameEl) pdfNameEl.textContent = uploadedMeta.fileName;
     if (pdfDateEl) pdfDateEl.textContent = `(Uploaded ${uploadedMeta.uploadedAt})`;
-  } else if (pdfNameEl) {
-    pdfNameEl.textContent = '5CEIT-B DIVISION.pdf';
+  } else {
+    if (pdfNameEl) pdfNameEl.textContent = selectedClass === '5CE-B' ? '6CE_IT-B.pdf' : '5CEIT-B DIVISION.pdf';
+  }
+
+  if (viewPdfLink) viewPdfLink.href = defaultPdfPath;
+  if (downloadPdfLink) {
+    downloadPdfLink.href = defaultPdfPath;
+    downloadPdfLink.setAttribute('download', pdfNameEl ? pdfNameEl.textContent : 'timetable.pdf');
+  }
+
+  if (downloadSqlLink) {
+    if (uploadedMeta && uploadedMeta.sqlContent) {
+      const blob = new Blob([uploadedMeta.sqlContent], { type: 'application/sql;charset=utf-8' });
+      downloadSqlLink.href = URL.createObjectURL(blob);
+      downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
+    } else if (selectedClass === '5CE-B') {
+      downloadSqlLink.href = '5CE-B_timetable.sql';
+      downloadSqlLink.setAttribute('download', '5CE-B_timetable.sql');
+    } else {
+      const scheduleObj = CURRICULUM_DATA[selectedClass] || CURRICULUM_DATA['5IT-B'];
+      const rows = [];
+      Object.entries(scheduleObj).forEach(([day, slots]) => {
+        slots.forEach((s) => {
+          rows.push(`  ('${selectedClass}', '${day}', '${s.slot}', '${s.type}', '${s.subject}')`);
+        });
+      });
+      const sqlText = `-- Auto-generated SQL for ${selectedClass}\nDELETE FROM timetables WHERE class = '${selectedClass}';\nINSERT INTO timetables (class, day_of_week, time_slot, lecture_number, subject_name) VALUES\n${rows.join(',\n')};`;
+      const blob = new Blob([sqlText], { type: 'application/sql;charset=utf-8' });
+      downloadSqlLink.href = URL.createObjectURL(blob);
+      downloadSqlLink.setAttribute('download', `${selectedClass}_timetable.sql`);
+    }
   }
 
   const schedule = CURRICULUM_DATA[selectedClass] || CURRICULUM_DATA['5CE-B'];

@@ -190,12 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
         uploads = {};
       }
 
-      uploads[className] = {
-        fileName: file.name,
-        uploadedAt
-      };
-      localStorage.setItem('uploaded_timetables', JSON.stringify(uploads));
-
       // Generate SQL from uploaded PDF metadata & class schedule
       latestSqlContent = generateTimetableSQL({
         className,
@@ -205,6 +199,14 @@ document.addEventListener('DOMContentLoaded', () => {
         fileName: file.name
       });
       latestSqlFileName = `${className.replace(/[^a-zA-Z0-9_-]/g, '_')}_timetable.sql`;
+
+      uploads[className] = {
+        fileName: file.name,
+        uploadedAt,
+        sqlContent: latestSqlContent,
+        sqlFileName: latestSqlFileName
+      };
+      localStorage.setItem('uploaded_timetables', JSON.stringify(uploads));
 
       // Show SQL preview and trigger automatic .sql download
       const previewCard = document.getElementById('sqlPreviewCard');
