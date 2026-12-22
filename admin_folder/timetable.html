@@ -90,8 +90,22 @@
 
       <!-- SELECTION & PDF LINK BAR -->
       <div class="selection-bar">
-        <div class="class-select-form">
-          <label for="classSelect">Select Class:</label>
+        <div class="class-select-form" style="flex-wrap: wrap;">
+          <label for="semesterTypeSelect">Sem Type:</label>
+          <select id="semesterTypeSelect">
+            <option value="Odd Semester">Odd Semester</option>
+            <option value="Even Semester">Even Semester</option>
+          </select>
+
+          <label for="semesterSelect">Semester:</label>
+          <select id="semesterSelect">
+            <option value="1">Sem 1 (Odd)</option>
+            <option value="3">Sem 3 (Odd)</option>
+            <option value="5" selected>Sem 5 (Odd)</option>
+            <option value="7">Sem 7 (Odd)</option>
+          </select>
+
+          <label for="classSelect">Class:</label>
           <select id="classSelect">
             <option value="5CE-B">5CE-B</option>
             <option value="5IT-B">5IT-B</option>

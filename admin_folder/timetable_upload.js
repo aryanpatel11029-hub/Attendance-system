@@ -69,10 +69,15 @@ function sqlEscape(val) {
   return String(val).replace(/\\/g, '\\\\').replace(/'/g, "''");
 }
 
+function getCurriculumForClass(className) {
+  if (className.includes('IT')) return CURRICULUM_BY_CLASS['5IT-B'];
+  return CURRICULUM_BY_CLASS['5CE-B'];
+}
+
 function generateTimetableSQL({ className, semester, academicYear, effectiveFrom, fileName }) {
   const safeFile = fileName.replace(/[^a-zA-Z0-9_.-]/g, '_');
   const dbPath = `uploads/timetables/${safeFile}`;
-  const curriculum = CURRICULUM_BY_CLASS[className] || CURRICULUM_BY_CLASS['5CE-B'];
+  const curriculum = getCurriculumForClass(className);
 
   const lines = [
     `-- Auto-generated SQL from PDF: ${safeFile}`,
@@ -161,14 +166,45 @@ document.addEventListener('DOMContentLoaded', () => {
   const footerYearEl = document.getElementById('footerYear');
   if (footerYearEl) footerYearEl.textContent = now.getFullYear();
 
+  const semesterTypeEl = document.getElementById('semesterType');
+  const semesterEl = document.getElementById('semester');
+  const classNameEl = document.getElementById('className');
+
+  function syncSemesterOptions() {
+    if (!semesterTypeEl || !semesterEl) return;
+    const isOdd = semesterTypeEl.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const label = isOdd ? 'Odd' : 'Even';
+    semesterEl.innerHTML = sems
+      .map((num) => `<option value="${num}">Semester ${num} (${label})</option>`)
+      .join('');
+    semesterEl.value = String(isOdd ? 5 : 6);
+    syncClassOptions();
+  }
+
+  function syncClassOptions() {
+    if (!semesterEl || !classNameEl) return;
+    const semNum = semesterEl.value || '5';
+    classNameEl.innerHTML = `
+      <option value="${semNum}CE-B">${semNum}CE-B</option>
+      <option value="${semNum}IT-B">${semNum}IT-B</option>
+    `;
+  }
+
+  if (semesterTypeEl) semesterTypeEl.addEventListener('change', syncSemesterOptions);
+  if (semesterEl) semesterEl.addEventListener('change', syncClassOptions);
+  syncSemesterOptions();
+
   const uploadForm = document.getElementById('uploadForm');
   const statusMsg = document.getElementById('statusMsg');
 
   if (uploadForm) {
     uploadForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const className = document.getElementById('className').value;
-      const semester = document.getElementById('semester').value;
+      const className = classNameEl.value;
+      const semNum = semesterEl.value;
+      const semType = semesterTypeEl ? semesterTypeEl.value : (Number(semNum) % 2 === 1 ? 'Odd Semester' : 'Even Semester');
+      const semester = `Semester ${semNum} (${semType})`;
       const academicYear = document.getElementById('academicYear').value.trim();
       const effectiveFrom = document.getElementById('effectiveFrom').value;
       const fileInput = document.getElementById('timetablePdf');

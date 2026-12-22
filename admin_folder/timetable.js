@@ -99,11 +99,59 @@ document.addEventListener('DOMContentLoaded', () => {
   const footerYearEl = document.getElementById('footerYear');
   if (footerYearEl) footerYearEl.textContent = now.getFullYear();
 
+  const semesterTypeSelect = document.getElementById('semesterTypeSelect');
+  const semesterSelect = document.getElementById('semesterSelect');
   const classSelect = document.getElementById('classSelect');
+
+  function populateSemesters(isOdd, preferredSem) {
+    if (!semesterSelect) return;
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    semesterSelect.innerHTML = sems
+      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
+      .join('');
+    semesterSelect.value = preferredSem && sems.includes(Number(preferredSem)) ? String(preferredSem) : String(isOdd ? 5 : 6);
+    populateClasses();
+  }
+
+  function populateClasses(preferredClass) {
+    if (!semesterSelect || !classSelect) return;
+    const semNum = semesterSelect.value || '5';
+    const ce = `${semNum}CE-B`;
+    const it = `${semNum}IT-B`;
+    classSelect.innerHTML = `
+      <option value="${ce}">${ce}</option>
+      <option value="${it}">${it}</option>
+    `;
+    if (preferredClass === ce || preferredClass === it) {
+      classSelect.value = preferredClass;
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
   const urlClass = params.get('class');
-  if (classSelect && urlClass && CURRICULUM_DATA[urlClass]) {
-    classSelect.value = urlClass;
+  if (urlClass && /^([1-8])(CE|IT)-B$/.test(urlClass)) {
+    const semNum = Number(urlClass.match(/^([1-8])/)[1]);
+    const isOdd = semNum % 2 === 1;
+    if (semesterTypeSelect) semesterTypeSelect.value = isOdd ? 'Odd Semester' : 'Even Semester';
+    populateSemesters(isOdd, semNum);
+    populateClasses(urlClass);
+  } else {
+    populateSemesters(true, 5);
+  }
+
+  if (semesterTypeSelect) {
+    semesterTypeSelect.addEventListener('change', () => {
+      populateSemesters(semesterTypeSelect.value === 'Odd Semester');
+      renderTimetable();
+    });
+  }
+
+  if (semesterSelect) {
+    semesterSelect.addEventListener('change', () => {
+      populateClasses();
+      renderTimetable();
+    });
   }
 
   if (classSelect) {
@@ -163,11 +211,11 @@ function renderTimetable() {
       const blob = new Blob([uploadedMeta.sqlContent], { type: 'application/sql;charset=utf-8' });
       downloadSqlLink.href = URL.createObjectURL(blob);
       downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
-    } else if (selectedClass === '5CE-B') {
-      downloadSqlLink.href = '5CE-B_timetable.sql';
-      downloadSqlLink.setAttribute('download', '5CE-B_timetable.sql');
+    } else if (selectedClass === '5CE-B' || selectedClass === '6CE-B') {
+      downloadSqlLink.href = `${selectedClass}_timetable.sql`;
+      downloadSqlLink.setAttribute('download', `${selectedClass}_timetable.sql`);
     } else {
-      const scheduleObj = CURRICULUM_DATA[selectedClass] || CURRICULUM_DATA['5IT-B'];
+      const scheduleObj = selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B'];
       const rows = [];
       Object.entries(scheduleObj).forEach(([day, slots]) => {
         slots.forEach((s) => {
@@ -181,7 +229,7 @@ function renderTimetable() {
     }
   }
 
-  const schedule = CURRICULUM_DATA[selectedClass] || CURRICULUM_DATA['5CE-B'];
+  const schedule = selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B'];
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const todayName = dayNames[new Date().getDay()];
   const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
