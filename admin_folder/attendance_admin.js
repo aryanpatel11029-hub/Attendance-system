@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const DEFAULT_STUDENTS = {
   '5CE-B': [
     { roll: '2026CSE001', name: 'Aayush Sharma', status: 'Present', time: '09:15 AM', remarks: '-' },
@@ -187,11 +196,11 @@ function renderAttendanceView() {
           return `
             <tr>
               <td>${idx + 1}</td>
-              <td><strong>${row.roll}</strong></td>
-              <td>${row.name}</td>
+              <td><strong>${escapeHtml(row.roll)}</strong></td>
+              <td>${escapeHtml(row.name)}</td>
               <td>${pill}</td>
-              <td style="color: var(--text-muted);">${row.time}</td>
-              <td style="color: var(--text-muted);">${row.remarks}</td>
+              <td style="color: var(--text-muted);">${escapeHtml(row.time)}</td>
+              <td style="color: var(--text-muted);">${escapeHtml(row.remarks)}</td>
             </tr>
           `;
         })

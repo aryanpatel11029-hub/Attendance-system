@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const CURRICULUM_DATA = {
   '5CE-B': {
     Monday: [
@@ -154,9 +163,9 @@ function renderTimetable() {
               .map(
                 (s) => `
               <li class="slot-item">
-                <div class="slot-time">${s.slot}</div>
-                <div class="slot-subject">${s.subject}</div>
-                <div class="slot-type">${s.type}</div>
+                <div class="slot-time">${escapeHtml(s.slot)}</div>
+                <div class="slot-subject">${escapeHtml(s.subject)}</div>
+                <div class="slot-type">${escapeHtml(s.type)}</div>
               </li>
             `
               )

@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const DEFAULT_STUDENTS_DATA = [
   { id: 1, roll_no: '2026CSE001', name: 'Aayush Sharma', class: '5CE-B', attendance_pct: 92 },
   { id: 2, roll_no: '2026CSE002', name: 'Bhumika Patel', class: '5CE-B', attendance_pct: 88 },
@@ -146,16 +155,15 @@ function renderStudentsTable() {
 
   tbody.innerHTML = filtered
     .map((st, idx) => {
-      const pct = st.attendance_pct;
+      const pct = Math.max(0, Math.min(100, Number(st.attendance_pct) || 0));
       const color = pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444';
-      const safeName = st.name.replace(/'/g, "\\'");
 
       return `
         <tr>
           <td>${idx + 1}</td>
-          <td><strong>${st.roll_no}</strong></td>
-          <td>${st.name}</td>
-          <td><span class="class-badge">${st.class}</span></td>
+          <td><strong>${escapeHtml(st.roll_no)}</strong></td>
+          <td>${escapeHtml(st.name)}</td>
+          <td><span class="class-badge">${escapeHtml(st.class)}</span></td>
           <td>
             <div class="pct-bar-wrap">
               <div class="pct-bar-fill" style="width: ${pct}%; background: ${color};"></div>
@@ -163,7 +171,7 @@ function renderStudentsTable() {
             <span style="font-weight: 700; font-size: 12px; color: ${color};">${pct}%</span>
           </td>
           <td style="text-align: right;">
-            <button type="button" class="delete-btn" title="Delete Student" onclick="deleteStudent(${st.id}, '${safeName}')">
+            <button type="button" class="delete-btn" title="Delete Student" data-id="${Number(st.id)}" data-name="${escapeHtml(st.name)}" onclick="deleteStudent(Number(this.dataset.id), this.dataset.name)">
               <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
             </button>
           </td>

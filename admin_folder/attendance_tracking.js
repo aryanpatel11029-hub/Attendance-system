@@ -1,3 +1,12 @@
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const STUDENT_LOOKUP = {
   '5CE-B': {
     '1': 'Aayush Sharma',
@@ -145,14 +154,14 @@ function renderAll() {
           (row, idx) => `
           <tr>
             <td>${idx + 1}</td>
-            <td><span class="class-tag">${row.class}</span></td>
-            <td><span class="${row.status === 'Present' ? 'badge-present' : 'badge-absent'}">${row.status}</span></td>
-            <td><span style="font-size: 12px; color: #64748b;">${row.date}</span></td>
-            <td><span class="lecture-text">${row.lecture}</span></td>
-            <td><strong>${row.roll}</strong></td>
-            <td>${row.name}</td>
+            <td><span class="class-tag">${escapeHtml(row.class)}</span></td>
+            <td><span class="${row.status === 'Present' ? 'badge-present' : 'badge-absent'}">${escapeHtml(row.status)}</span></td>
+            <td><span style="font-size: 12px; color: #64748b;">${escapeHtml(row.date)}</span></td>
+            <td><span class="lecture-text">${escapeHtml(row.lecture)}</span></td>
+            <td><strong>${escapeHtml(row.roll)}</strong></td>
+            <td>${escapeHtml(row.name)}</td>
             <td style="text-align: right;">
-              <button type="button" class="delete-btn" onclick="removeRecord(${row.id})">Remove</button>
+              <button type="button" class="delete-btn" onclick="removeRecord(${Number(row.id)})">Remove</button>
             </td>
           </tr>
         `
