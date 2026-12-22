@@ -42,6 +42,19 @@ if (Array.isArray(window.SEM6_STUDENTS)) {
   });
 }
 
+function resolveStudentName(cls, roll, fallbackName) {
+  if (STUDENT_LOOKUP[cls] && STUDENT_LOOKUP[cls][roll]) {
+    return STUDENT_LOOKUP[cls][roll];
+  }
+  if (cls !== '6CE-B' && cls !== '6IT-B') {
+    const branchKey = cls.includes('IT') ? '5IT-B' : '5CE-B';
+    if (STUDENT_LOOKUP[branchKey] && STUDENT_LOOKUP[branchKey][roll]) {
+      return STUDENT_LOOKUP[branchKey][roll];
+    }
+  }
+  return fallbackName || `Student ${roll}`;
+}
+
 function getRecords() {
   try {
     const saved = localStorage.getItem('attendance_records');
@@ -128,8 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let addedCount = 0;
 
       rolls.forEach((roll) => {
-        const branchKey = cls.includes('IT') ? '5IT-B' : '5CE-B';
-        const studentName = (STUDENT_LOOKUP[cls] && STUDENT_LOOKUP[cls][roll]) || (STUDENT_LOOKUP[branchKey] && STUDENT_LOOKUP[branchKey][roll]) || `Student ${roll}`;
+        const studentName = resolveStudentName(cls, roll);
 
         if (status === 'Present') {
           records = records.filter(
@@ -200,7 +212,7 @@ function renderAll() {
             <td><span style="font-size: 12px; color: #64748b;">${escapeHtml(row.date)}</span></td>
             <td><span class="lecture-text">${escapeHtml(row.lecture)}</span></td>
             <td><strong>${escapeHtml(row.roll)}</strong></td>
-            <td>${escapeHtml(row.name)}</td>
+            <td>${escapeHtml(resolveStudentName(row.class, row.roll, row.name))}</td>
             <td style="text-align: right;">
               <button type="button" class="delete-btn" onclick="removeRecord(${Number(row.id)})">Remove</button>
             </td>
@@ -243,7 +255,7 @@ function renderAbsentReport(records) {
         Object.keys(grouped[date][lecture]).forEach((cls) => {
           output += `  Class: ${cls}\n`;
           grouped[date][lecture][cls].forEach((s) => {
-            output += `      - Roll ${s.roll}: ${s.name}\n`;
+            output += `      - Roll ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
           });
           output += '\n';
         });
@@ -261,7 +273,7 @@ function copyAttendanceList() {
   }
 
   const lines = records.map(
-    (r) => `${r.date} | ${r.class} | ${r.status} | ${r.lecture} | Roll ${r.roll}: ${r.name}`
+    (r) => `${r.date} | ${r.class} | ${r.status} | ${r.lecture} | Roll ${r.roll}: ${resolveStudentName(r.class, r.roll, r.name)}`
   );
   const text = `📋 Attendance List Report\n\n${lines.join('\n')}`;
 
