@@ -29,8 +29,18 @@ const STUDENT_LOOKUP = {
     '5': 'Varun Bhatt',
     '2026IT001': 'Rohan Desai',
     '2026IT002': 'Sneha Kulkarni'
-  }
+  },
+  '6CE-B': {},
+  '6IT-B': {}
 };
+
+if (Array.isArray(window.SEM6_STUDENTS)) {
+  window.SEM6_STUDENTS.forEach((st) => {
+    if (!STUDENT_LOOKUP[st.class]) STUDENT_LOOKUP[st.class] = {};
+    STUDENT_LOOKUP[st.class][st.roll] = st.name;
+    if (st.enrollment) STUDENT_LOOKUP[st.class][st.enrollment] = st.name;
+  });
+}
 
 function getRecords() {
   try {

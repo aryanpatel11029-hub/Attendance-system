@@ -7,7 +7,16 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const SEM6_DEFAULT_ROWS = (window.SEM6_STUDENTS || []).map((st, idx) => ({
+  id: 100 + idx + 1,
+  roll_no: st.roll,
+  name: st.name,
+  class: st.class,
+  attendance_pct: 90
+}));
+
 const DEFAULT_STUDENTS_DATA = [
+  ...SEM6_DEFAULT_ROWS,
   { id: 1, roll_no: '2026CSE001', name: 'Aayush Sharma', class: '5CE-B', attendance_pct: 92 },
   { id: 2, roll_no: '2026CSE002', name: 'Bhumika Patel', class: '5CE-B', attendance_pct: 88 },
   { id: 3, roll_no: '2026CSE003', name: 'Chirag Mehta', class: '5CE-B', attendance_pct: 71 },
@@ -22,7 +31,7 @@ const DEFAULT_STUDENTS_DATA = [
 
 function getStudents() {
   try {
-    const saved = localStorage.getItem('portal_students');
+    const saved = localStorage.getItem('portal_students_v2');
     if (saved) return JSON.parse(saved);
   } catch (e) {
     console.error(e);
@@ -31,7 +40,7 @@ function getStudents() {
 }
 
 function saveStudents(students) {
-  localStorage.setItem('portal_students', JSON.stringify(students));
+  localStorage.setItem('portal_students_v2', JSON.stringify(students));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

@@ -26,8 +26,23 @@ const DEFAULT_STUDENTS = {
     { roll: '2026IT003', name: 'Tirth Patel', status: 'Absent', time: '10:10 AM', remarks: '-' },
     { roll: '2026IT004', name: 'Urvi Nair', status: 'Present', time: '10:04 AM', remarks: '-' },
     { roll: '2026IT005', name: 'Varun Bhatt', status: 'Not Marked', time: '-', remarks: '-' }
-  ]
+  ],
+  '6CE-B': [],
+  '6IT-B': []
 };
+
+if (Array.isArray(window.SEM6_STUDENTS)) {
+  window.SEM6_STUDENTS.forEach((st) => {
+    if (!DEFAULT_STUDENTS[st.class]) DEFAULT_STUDENTS[st.class] = [];
+    DEFAULT_STUDENTS[st.class].push({
+      roll: st.roll,
+      name: st.name,
+      status: 'Not Marked',
+      time: '-',
+      remarks: st.enrollment || '-'
+    });
+  });
+}
 
 let selectedDate = new Date();
 let calendarMonthDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
