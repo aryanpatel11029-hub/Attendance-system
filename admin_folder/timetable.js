@@ -71,6 +71,49 @@ const CURRICULUM_DATA = {
       { slot: '10:00 AM – 11:00 AM', type: 'Lecture 3 & 4', subject: 'Career Guidance / Aptitude' },
       { slot: '11:15 AM – 12:15 PM', type: 'Lecture 5 & 6', subject: 'Library / Self Study' }
     ]
+  },
+  '6CE/IT-B': {
+    Monday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1 / LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1 / LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3 / Environment Lab / Machine Lab', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL3 / Environment Lab / Machine Lab', subject: 'TOC (MS)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1', subject: 'AIML (CP)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL1', subject: 'AIML (CP)' }
+    ],
+    Tuesday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1', subject: 'AIML (CP)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1', subject: 'AIML (CP)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3 / Environment Lab / Machine Lab', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL3 / Environment Lab / Machine Lab', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL10', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL10', subject: 'CCT (T&P Department)' }
+    ],
+    Wednesday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL3', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL3', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL1 / LL2', subject: '.NET (PJT) / ADV. JAVA (NC)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL1 / LL2', subject: '.NET (PJT) / ADV. JAVA (NC)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL2', subject: 'React (JMK)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL2', subject: 'React (JMK)' }
+    ],
+    Thursday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1', subject: 'AIML (HS)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1', subject: 'AIML (HS)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL2', subject: 'React (SMS)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL2', subject: 'React (SMS)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1 / LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL1 / LL2', subject: '.NET (BD) / ADV. JAVA (NC)' }
+    ],
+    Friday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL2', subject: 'React (SMS)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL2', subject: 'React (SMS)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • 220', subject: 'TOC (MS)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • 220', subject: 'TOC (MS)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL10', subject: 'CCT (T&P Department)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL10', subject: 'CCT (T&P Department)' }
+    ],
+    Saturday: []
   }
 };
 
@@ -197,7 +240,11 @@ function renderTimetable() {
     if (pdfNameEl) pdfNameEl.textContent = uploadedMeta.fileName;
     if (pdfDateEl) pdfDateEl.textContent = `(Uploaded ${uploadedMeta.uploadedAt})`;
   } else {
-    if (pdfNameEl) pdfNameEl.textContent = selectedClass === '5CE-B' ? '6CE_IT-B.pdf' : '5CEIT-B DIVISION.pdf';
+    if (pdfNameEl) {
+      pdfNameEl.textContent = (selectedClass === '5CE-B' || selectedClass === '6CE-B' || selectedClass === '6IT-B')
+        ? '6CE_IT-B.pdf'
+        : '5CEIT-B DIVISION.pdf';
+    }
   }
 
   if (viewPdfLink) viewPdfLink.href = defaultPdfPath;
@@ -217,7 +264,9 @@ function renderTimetable() {
     }
   }
 
-  const schedule = selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B'];
+  const schedule = (selectedClass === '6CE-B' || selectedClass === '6IT-B')
+    ? CURRICULUM_DATA['6CE/IT-B']
+    : (selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B']);
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const todayName = dayNames[new Date().getDay()];
   const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
