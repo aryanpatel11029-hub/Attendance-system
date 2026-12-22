@@ -26,6 +26,18 @@
     <!-- Input Form -->
     <form class="input-section" id="attendanceForm">
       <div class="form-row">
+        <select id="semesterTypeSelect" required>
+          <option value="Odd Semester">Odd Semester (Sem 1, 3, 5, 7)</option>
+          <option value="Even Semester">Even Semester (Sem 2, 4, 6, 8)</option>
+        </select>
+
+        <select id="semesterSelect" required>
+          <option value="1">Semester 1 (Odd)</option>
+          <option value="3">Semester 3 (Odd)</option>
+          <option value="5" selected>Semester 5 (Odd)</option>
+          <option value="7">Semester 7 (Odd)</option>
+        </select>
+
         <select id="classSelect" required>
           <option value="" disabled selected>Select Class</option>
           <option value="5CE-B">5CE-B</option>

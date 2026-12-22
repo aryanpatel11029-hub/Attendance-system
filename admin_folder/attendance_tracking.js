@@ -67,6 +67,36 @@ document.addEventListener('DOMContentLoaded', () => {
   const dateInput = document.getElementById('attendanceDate');
   if (dateInput) dateInput.value = now.toISOString().split('T')[0];
 
+  const semesterTypeSelect = document.getElementById('semesterTypeSelect');
+  const semesterSelect = document.getElementById('semesterSelect');
+  const classSelect = document.getElementById('classSelect');
+
+  function syncTrackerSemesters() {
+    if (!semesterTypeSelect || !semesterSelect) return;
+    const isOdd = semesterTypeSelect.value === 'Odd Semester';
+    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
+    const tag = isOdd ? 'Odd' : 'Even';
+    semesterSelect.innerHTML = sems
+      .map((s) => `<option value="${s}">Semester ${s} (${tag})</option>`)
+      .join('');
+    semesterSelect.value = String(isOdd ? 5 : 6);
+    syncTrackerClasses();
+  }
+
+  function syncTrackerClasses() {
+    if (!semesterSelect || !classSelect) return;
+    const sem = semesterSelect.value || '5';
+    classSelect.innerHTML = `
+      <option value="" disabled selected>Select Class</option>
+      <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-B">${sem}IT-B</option>
+    `;
+  }
+
+  if (semesterTypeSelect) semesterTypeSelect.addEventListener('change', syncTrackerSemesters);
+  if (semesterSelect) semesterSelect.addEventListener('change', syncTrackerClasses);
+  syncTrackerSemesters();
+
   const form = document.getElementById('attendanceForm');
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -88,7 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
       let addedCount = 0;
 
       rolls.forEach((roll) => {
-        const studentName = (STUDENT_LOOKUP[cls] && STUDENT_LOOKUP[cls][roll]) || `Student ${roll}`;
+        const branchKey = cls.includes('IT') ? '5IT-B' : '5CE-B';
+        const studentName = (STUDENT_LOOKUP[cls] && STUDENT_LOOKUP[cls][roll]) || (STUDENT_LOOKUP[branchKey] && STUDENT_LOOKUP[branchKey][roll]) || `Student ${roll}`;
 
         if (status === 'Present') {
           records = records.filter(

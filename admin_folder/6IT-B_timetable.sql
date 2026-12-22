@@ -1,4 +1,4 @@
-﻿-- Auto-generated SQL from PDF: 6CE_IT-B.pdf
+-- Auto-generated SQL from PDF: 6CE_IT-B.pdf
 -- Class: 6CE/IT-B
 -- Effective From: 22/12/2026
 -- Academic Year: 2026 - 2027
