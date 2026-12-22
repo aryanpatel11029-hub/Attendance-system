@@ -211,20 +211,8 @@ function renderTimetable() {
       const blob = new Blob([uploadedMeta.sqlContent], { type: 'application/sql;charset=utf-8' });
       downloadSqlLink.href = URL.createObjectURL(blob);
       downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
-    } else if (selectedClass === '5CE-B' || selectedClass === '6CE-B') {
-      downloadSqlLink.href = `${selectedClass}_timetable.sql`;
-      downloadSqlLink.setAttribute('download', `${selectedClass}_timetable.sql`);
     } else {
-      const scheduleObj = selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B'];
-      const rows = [];
-      Object.entries(scheduleObj).forEach(([day, slots]) => {
-        slots.forEach((s) => {
-          rows.push(`  ('${selectedClass}', '${day}', '${s.slot}', '${s.type}', '${s.subject}')`);
-        });
-      });
-      const sqlText = `-- Auto-generated SQL for ${selectedClass}\nDELETE FROM timetables WHERE class = '${selectedClass}';\nINSERT INTO timetables (class, day_of_week, time_slot, lecture_number, subject_name) VALUES\n${rows.join(',\n')};`;
-      const blob = new Blob([sqlText], { type: 'application/sql;charset=utf-8' });
-      downloadSqlLink.href = URL.createObjectURL(blob);
+      downloadSqlLink.href = `${selectedClass}_timetable.sql`;
       downloadSqlLink.setAttribute('download', `${selectedClass}_timetable.sql`);
     }
   }
