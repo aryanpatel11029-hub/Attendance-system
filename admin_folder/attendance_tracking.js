@@ -124,6 +124,14 @@ function resolveStudentName(cls, roll, fallbackName) {
   return fallbackName || `Student ${roll}`;
 }
 
+function getLocalTodayYMD() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function getRecords() {
   try {
     const saved = localStorage.getItem('attendance_records');
@@ -158,8 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const dateInput = document.getElementById('attendanceDate');
   if (dateInput) {
-    dateInput.value = now.toISOString().split('T')[0];
-    dateInput.addEventListener('change', () => renderAbsentReport(getRecords()));
+    dateInput.value = getLocalTodayYMD();
   }
 
   const semesterTypeSelect = document.getElementById('semesterTypeSelect');
@@ -348,9 +355,7 @@ function renderAbsentReport(records) {
   const reportEl = document.getElementById('reportContent');
   if (!reportEl) return;
 
-  const todayYMD = new Date().toISOString().split('T')[0];
-  const selectedDateInput = document.getElementById('attendanceDate');
-  const activeDate = (selectedDateInput && selectedDateInput.value) || todayYMD;
+  const activeDate = getLocalTodayYMD();
   const standardLectures = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
 
   const absents = records.filter((r) => r.status === 'Absent' || !r.status);
