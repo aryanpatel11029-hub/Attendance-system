@@ -180,7 +180,8 @@ document.addEventListener('DOMContentLoaded', () => {
     populateSemesters(isOdd, semNum);
     populateClasses(urlClass);
   } else {
-    populateSemesters(true, 5);
+    if (semesterTypeSelect) semesterTypeSelect.value = 'Even Semester';
+    populateSemesters(false, 6);
   }
 
   if (semesterTypeSelect) {

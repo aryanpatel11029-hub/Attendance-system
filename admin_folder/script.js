@@ -194,6 +194,8 @@ document.addEventListener('DOMContentLoaded', () => {
     dashSem.innerHTML =
       '<option value="All">All Sem</option>' +
       sems.map((s) => `<option value="${s}">Sem ${s} (${s % 2 === 1 ? 'Odd' : 'Even'})</option>`).join('');
+    if (type === 'Even') dashSem.value = '6';
+    else if (type === 'Odd') dashSem.value = '5';
   }
 
   if (dashSemType) {
