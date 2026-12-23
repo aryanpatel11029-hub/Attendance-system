@@ -295,41 +295,115 @@ function renderAll() {
   renderAbsentReport(records);
 }
 
+const DAILY_LECTURE_HEADERS = {
+  Monday: {
+    'Lecture 1 & 2': 'Lectures 1, 2 — .NET (BD) / ADV. Java (NC)',
+    'Lecture 3 & 4': 'Lectures 3, 4 — PD / TOC (MS)',
+    'Lecture 5 & 6': 'Lectures 5, 6 — AIML (CP)'
+  },
+  Tuesday: {
+    'Lecture 1 & 2': 'Lectures 1, 2 — AIML (CP)',
+    'Lecture 3 & 4': 'Lectures 3, 4 — PD / DM / EC',
+    'Lecture 5 & 6': 'Lectures 5, 6 — PD / CCT (T&P Department)'
+  },
+  Wednesday: {
+    'Lecture 1 & 2': 'Lectures 1, 2 — PD (Faculty: BNK) / DM / EC',
+    'Lecture 3 & 4': 'Lectures 3, 4 — .NET (PJT) / ADV. Java (NC)',
+    'Lecture 5 & 6': 'Lectures 5, 6 — React (JMK)'
+  },
+  Thursday: {
+    'Lecture 1 & 2': 'Lectures 1, 2 — AIML (HS)',
+    'Lecture 3 & 4': 'Lectures 3, 4 — React (SMS)',
+    'Lecture 5 & 6': 'Lectures 5, 6 — .NET (BD) / ADV. Java (NC)'
+  },
+  Friday: {
+    'Lecture 1 & 2': 'Lectures 1, 2 — React (SMS)',
+    'Lecture 3 & 4': 'Lectures 3, 4 — TOC (MS)',
+    'Lecture 5 & 6': 'Lectures 5, 6 — CCT (T&P Department)'
+  },
+  Saturday: {
+    'Lecture 1 & 2': 'Lectures 1, 2',
+    'Lecture 3 & 4': 'Lectures 3, 4',
+    'Lecture 5 & 6': 'Lectures 5, 6'
+  },
+  Sunday: {
+    'Lecture 1 & 2': 'Lectures 1, 2',
+    'Lecture 3 & 4': 'Lectures 3, 4',
+    'Lecture 5 & 6': 'Lectures 5, 6'
+  }
+};
+
+function getDayNameFromYMD(ymd) {
+  const parts = String(ymd).split('-').map(Number);
+  if (parts.length !== 3) return 'Wednesday';
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  return days[d.getDay()] || 'Monday';
+}
+
 function renderAbsentReport(records) {
   const reportEl = document.getElementById('reportContent');
   if (!reportEl) return;
 
-  const absents = records.filter((r) => r.status === 'Absent' || !r.status);
-  if (absents.length === 0) {
-    reportEl.textContent = 'No absent records to format yet.';
-    return;
-  }
+  const todayYMD = new Date().toISOString().split('T')[0];
+  const selectedDateInput = document.getElementById('attendanceDate');
+  const activeDate = (selectedDateInput && selectedDateInput.value) || todayYMD;
+  const standardLectures = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
 
-  const grouped = {};
-  absents.forEach((row) => {
-    if (!grouped[row.date]) grouped[row.date] = {};
-    if (!grouped[row.date][row.lecture]) grouped[row.date][row.lecture] = {};
-    if (!grouped[row.date][row.lecture][row.class]) grouped[row.date][row.lecture][row.class] = [];
-    grouped[row.date][row.lecture][row.class].push(row);
+  const absents = records.filter((r) => r.status === 'Absent' || !r.status);
+  const datesSet = new Set([activeDate]);
+  absents.forEach((r) => {
+    if (r.date) datesSet.add(r.date);
   });
 
+  const sortedDates = Array.from(datesSet).sort().reverse();
   let output = '';
-  Object.keys(grouped)
-    .sort()
-    .reverse()
-    .forEach((date) => {
-      output += `📅 Date: ${date}\n`;
-      Object.keys(grouped[date]).forEach((lecture) => {
-        output += `  === ${lecture} ===\n`;
-        Object.keys(grouped[date][lecture]).forEach((cls) => {
-          output += `  Class: ${cls}\n`;
-          grouped[date][lecture][cls].forEach((s) => {
-            output += `      - Roll ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
-          });
-          output += '\n';
+
+  sortedDates.forEach((date) => {
+    const dayName = getDayNameFromYMD(date);
+    const headerMap = DAILY_LECTURE_HEADERS[dayName] || DAILY_LECTURE_HEADERS.Monday;
+    output += `📅 Date: ${date} (${dayName})\n`;
+
+    standardLectures.forEach((lecKey) => {
+      const lecTitle = headerMap[lecKey] || lecKey;
+      output += `=== ${lecTitle} ===\n`;
+
+      const matching = absents.filter(
+        (r) =>
+          r.date === date &&
+          String(r.lecture || '')
+            .split(',')
+            .map((x) => x.trim())
+            .includes(lecKey)
+      );
+
+      const ceRows = matching
+        .filter((r) => String(r.class).includes('CE'))
+        .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
+      const itRows = matching
+        .filter((r) => String(r.class).includes('IT'))
+        .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
+
+      output += `  CE\n`;
+      if (ceRows.length === 0) {
+        output += `    (Empty - No absents)\n`;
+      } else {
+        ceRows.forEach((s) => {
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
         });
-      });
+      }
+
+      output += `  IT\n`;
+      if (itRows.length === 0) {
+        output += `    (Empty - No absents)\n`;
+      } else {
+        itRows.forEach((s) => {
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
+        });
+      }
+      output += '\n';
     });
+  });
 
   reportEl.textContent = output.trimEnd();
 }
