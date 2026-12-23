@@ -306,12 +306,22 @@
       <!-- BOTTOM ROW: Today's Schedule & Announcements -->
       <section class="bottom-grid">
         <div class="panel-card">
-          <div class="panel-header">
+          <div class="panel-header" style="flex-wrap: wrap; gap: 10px;">
             <div class="panel-title">
               <i data-lucide="calendar-check" style="width: 18px; height: 18px; color: #4f46e5;"></i>
               <span>Today's Schedule (<span id="scheduleDayTitle">Today</span>)</span>
             </div>
-            <a href="admin_folder/timetable.html" class="panel-link">View Full Timetable →</a>
+            <div class="schedule-filters">
+              <select id="dashSemType" class="schedule-select" aria-label="Semester Type">
+                <option value="All">All Semesters (1-8)</option>
+                <option value="Odd">Odd Sem (1, 3, 5, 7)</option>
+                <option value="Even">Even Sem (2, 4, 6, 8)</option>
+              </select>
+              <select id="dashSem" class="schedule-select" aria-label="Semester">
+                <option value="All">All Sem</option>
+              </select>
+              <a href="admin_folder/timetable.html" class="panel-link">View Full Timetable →</a>
+            </div>
           </div>
 
           <table class="schedule-table">
@@ -324,29 +334,7 @@
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>09:00 AM</td>
-                <td><strong>Computer Engineering</strong></td>
-                <td>5CE-B</td>
-                <td>Lecture 1 &amp; 2</td>
-                <td><span class="status-badge">Upcoming</span></td>
-              </tr>
-              <tr>
-                <td>11:00 AM</td>
-                <td><strong>Database Management</strong></td>
-                <td>5IT-B</td>
-                <td>Lecture 3 &amp; 4</td>
-                <td><span class="status-badge">Upcoming</span></td>
-              </tr>
-              <tr>
-                <td>02:00 PM</td>
-                <td><strong>Web Development</strong></td>
-                <td>5CE-B</td>
-                <td>Lecture 5 &amp; 6</td>
-                <td><span class="status-badge">Upcoming</span></td>
-              </tr>
-            </tbody>
+            <tbody id="todayScheduleBody"></tbody>
           </table>
         </div>
 
@@ -412,6 +400,6 @@
     </footer>
   </div>
 
-  <script src="admin_folder/script.js"></script>
+  <script src="admin_folder/script.js?v=2"></script>
 </body>
 </html>
