@@ -44,6 +44,148 @@ if (Array.isArray(window.SEM6_STUDENTS)) {
   });
 }
 
+const TIMETABLE_BY_CLASS = {
+  '6CE/IT-B': {
+    Monday: [
+      { slot: '08:00 AM - 08:55 AM (Lecture 1)', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '08:55 AM - 09:45 AM (Lecture 2)', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '10:00 AM - 10:50 AM (Lecture 3)', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM (Lecture 4)', subject: 'TOC (MS)' },
+      { slot: '12:30 PM - 01:20 PM (Lecture 5)', subject: 'AIML (CP)' },
+      { slot: '01:20 PM - 02:10 PM (Lecture 6)', subject: 'AIML (CP)' }
+    ],
+    Tuesday: [
+      { slot: '08:00 AM - 08:55 AM (Lecture 1)', subject: 'AIML (CP)' },
+      { slot: '08:55 AM - 09:45 AM (Lecture 2)', subject: 'AIML (CP)' },
+      { slot: '10:00 AM - 10:50 AM (Lecture 3)', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM (Lecture 4)', subject: 'PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)' },
+      { slot: '12:30 PM - 01:20 PM (Lecture 5)', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '01:20 PM - 02:10 PM (Lecture 6)', subject: 'CCT (T&P Department)' }
+    ],
+    Wednesday: [
+      { slot: '08:00 AM - 08:55 AM (Lecture 1)', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '08:55 AM - 09:45 AM (Lecture 2)', subject: 'PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)' },
+      { slot: '10:00 AM - 10:50 AM (Lecture 3)', subject: '.NET (PJT) / ADV. JAVA (NC)' },
+      { slot: '10:50 AM - 11:40 AM (Lecture 4)', subject: '.NET (PJT) / ADV. JAVA (NC)' },
+      { slot: '12:30 PM - 01:20 PM (Lecture 5)', subject: 'React (JMK)' },
+      { slot: '01:20 PM - 02:10 PM (Lecture 6)', subject: 'React (JMK)' }
+    ],
+    Thursday: [
+      { slot: '08:00 AM - 08:55 AM (Lecture 1)', subject: 'AIML (HS)' },
+      { slot: '08:55 AM - 09:45 AM (Lecture 2)', subject: 'AIML (HS)' },
+      { slot: '10:00 AM - 10:50 AM (Lecture 3)', subject: 'React (SMS)' },
+      { slot: '10:50 AM - 11:40 AM (Lecture 4)', subject: 'React (SMS)' },
+      { slot: '12:30 PM - 01:20 PM (Lecture 5)', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '01:20 PM - 02:10 PM (Lecture 6)', subject: '.NET (BD) / ADV. JAVA (NC)' }
+    ],
+    Friday: [
+      { slot: '08:00 AM - 08:55 AM (Lecture 1)', subject: 'React (SMS)' },
+      { slot: '08:55 AM - 09:45 AM (Lecture 2)', subject: 'React (SMS)' },
+      { slot: '10:00 AM - 10:50 AM (Lecture 3)', subject: 'TOC (MS)' },
+      { slot: '10:50 AM - 11:40 AM (Lecture 4)', subject: 'TOC (MS)' },
+      { slot: '12:30 PM - 01:20 PM (Lecture 5)', subject: 'CCT (T&P Department)' },
+      { slot: '01:20 PM - 02:10 PM (Lecture 6)', subject: 'CCT (T&P Department)' }
+    ]
+  },
+  CE: {
+    Monday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Web Development' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Database Management' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Computer Networks' }
+    ],
+    Tuesday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Software Engineering' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Operating Systems' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Web Development Lab' }
+    ],
+    Wednesday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Design & Analysis of Algorithms' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Computer Networks' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Database Management' }
+    ],
+    Thursday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Theory of Computation' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Web Development' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Software Engineering' }
+    ],
+    Friday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Operating Systems' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Cyber Security Essentials' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Mini Project Discussion' }
+    ],
+    Saturday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Database Management Lab' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Technical Communication' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Seminar / Presentation' }
+    ]
+  },
+  IT: {
+    Monday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Cloud Computing' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Java Enterprise Technologies' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Information Security' }
+    ],
+    Tuesday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Data Mining & BI' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Cloud Computing Lab' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Web Programming' }
+    ],
+    Wednesday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Enterprise Java Lab' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Mobile Application Development' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Data Mining' }
+    ],
+    Thursday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Information Security' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Cloud Infrastructure' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Android Programming' }
+    ],
+    Friday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Mobile Application Lab' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'AI & Machine Learning Basics' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Project Lab' }
+    ],
+    Saturday: [
+      { slot: '09:00 AM - 10:00 AM (Lecture 1 & 2)', subject: 'Industry Expert Session' },
+      { slot: '10:00 AM - 11:00 AM (Lecture 3 & 4)', subject: 'Career Guidance / Aptitude' },
+      { slot: '11:15 AM - 12:15 PM (Lecture 5 & 6)', subject: 'Library / Self Study' }
+    ]
+  }
+};
+
+function syncAdminSubjectsAndSlots() {
+  const filterClassEl = document.getElementById('filterClass');
+  const subjectEl = document.getElementById('filterSubject');
+  const slotEl = document.getElementById('filterSlot');
+  if (!filterClassEl || !subjectEl || !slotEl) return;
+
+  const selectedClass = filterClassEl.value || '5CE-B';
+  const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const dayName = dayNames[selectedDate.getDay()];
+
+  const scheduleMap =
+    selectedClass === '6CE-B' || selectedClass === '6IT-B'
+      ? TIMETABLE_BY_CLASS['6CE/IT-B']
+      : selectedClass.includes('IT')
+        ? TIMETABLE_BY_CLASS.IT
+        : TIMETABLE_BY_CLASS.CE;
+
+  const dayEntries = scheduleMap[dayName] || [];
+  const allEntries = Object.values(scheduleMap).flat();
+  const entries = dayEntries.length > 0 ? dayEntries : allEntries;
+
+  const uniqueSubjects = [...new Set(entries.map((e) => e.subject))];
+  const uniqueSlots = [...new Set(entries.map((e) => e.slot))];
+
+  subjectEl.innerHTML =
+    `<option value="">All Subjects (${escapeHtml(dayName)})</option>` +
+    uniqueSubjects.map((subj) => `<option value="${escapeHtml(subj)}">${escapeHtml(subj)}</option>`).join('');
+
+  slotEl.innerHTML =
+    `<option value="">All Slots (${escapeHtml(dayName)})</option>` +
+    uniqueSlots.map((sl) => `<option value="${escapeHtml(sl)}">${escapeHtml(sl)}</option>`).join('');
+}
+
 let selectedDate = new Date();
 let calendarMonthDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
 
@@ -109,49 +251,20 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedDate = new Date(y, m - 1, d);
         calendarMonthDate = new Date(y, m - 1, 1);
       }
-      const filterSemType = document.getElementById('filterSemType');
-  const filterSem = document.getElementById('filterSem');
-  const filterClass = document.getElementById('filterClass');
-
-  function syncAdminSemesters() {
-    if (!filterSemType || !filterSem) return;
-    const isOdd = filterSemType.value === 'Odd Semester';
-    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
-    const tag = isOdd ? 'Odd' : 'Even';
-    filterSem.innerHTML = sems
-      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
-      .join('');
-    filterSem.value = String(isOdd ? 5 : 6);
-    syncAdminClasses();
-  }
-
-  function syncAdminClasses() {
-    if (!filterSem || !filterClass) return;
-    const sem = filterSem.value || '5';
-    filterClass.innerHTML = `
-      <option value="${sem}CE-B">${sem}CE-B</option>
-      <option value="${sem}IT-B">${sem}IT-B</option>
-    `;
-  }
-
-  if (filterSemType) {
-    filterSemType.addEventListener('change', () => {
-      syncAdminSemesters();
+      syncAdminSubjectsAndSlots();
       renderAttendanceView();
     });
   }
-  if (filterSem) {
-    filterSem.addEventListener('change', () => {
-      syncAdminClasses();
-      renderAttendanceView();
-    });
-  }
-  if (filterClass) {
-    filterClass.addEventListener('change', renderAttendanceView);
-  }
-  syncAdminSemesters();
 
-  renderAttendanceView();
+  if (filterDateInput) {
+    filterDateInput.addEventListener('change', () => {
+      if (filterDateInput.value) {
+        const [y, m, d] = filterDateInput.value.split('-').map(Number);
+        selectedDate = new Date(y, m - 1, d);
+        calendarMonthDate = new Date(y, m - 1, 1);
+        syncAdminSubjectsAndSlots();
+        renderAttendanceView();
+      }
     });
   }
 
@@ -178,6 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <option value="${sem}CE-B">${sem}CE-B</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
     `;
+    syncAdminSubjectsAndSlots();
   }
 
   if (filterSemType) {
@@ -193,7 +307,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   if (filterClass) {
-    filterClass.addEventListener('change', renderAttendanceView);
+    filterClass.addEventListener('change', () => {
+      syncAdminSubjectsAndSlots();
+      renderAttendanceView();
+    });
   }
   syncAdminSemesters();
 
@@ -204,51 +321,20 @@ function resetFilters() {
   selectedDate = new Date();
   calendarMonthDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
   const filterDateInput = document.getElementById('filterDate');
-  const filterClassSelect = document.getElementById('filterClass');
-  if (filterDateInput) filterDateInput.value = formatYMD(selectedDate);
-  if (filterClassSelect) filterClassSelect.value = '5CE-B';
   const filterSemType = document.getElementById('filterSemType');
   const filterSem = document.getElementById('filterSem');
   const filterClass = document.getElementById('filterClass');
-
-  function syncAdminSemesters() {
-    if (!filterSemType || !filterSem) return;
-    const isOdd = filterSemType.value === 'Odd Semester';
-    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
-    const tag = isOdd ? 'Odd' : 'Even';
-    filterSem.innerHTML = sems
-      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
-      .join('');
-    filterSem.value = String(isOdd ? 5 : 6);
-    syncAdminClasses();
-  }
-
-  function syncAdminClasses() {
-    if (!filterSem || !filterClass) return;
-    const sem = filterSem.value || '5';
-    filterClass.innerHTML = `
-      <option value="${sem}CE-B">${sem}CE-B</option>
-      <option value="${sem}IT-B">${sem}IT-B</option>
-    `;
-  }
-
-  if (filterSemType) {
-    filterSemType.addEventListener('change', () => {
-      syncAdminSemesters();
-      renderAttendanceView();
-    });
-  }
+  if (filterDateInput) filterDateInput.value = formatYMD(selectedDate);
+  if (filterSemType) filterSemType.value = 'Odd Semester';
   if (filterSem) {
-    filterSem.addEventListener('change', () => {
-      syncAdminClasses();
-      renderAttendanceView();
-    });
+    filterSem.innerHTML = [1, 3, 5, 7].map((s) => `<option value="${s}">Sem ${s} (Odd)</option>`).join('');
+    filterSem.value = '5';
   }
   if (filterClass) {
-    filterClass.addEventListener('change', renderAttendanceView);
+    filterClass.innerHTML = '<option value="5CE-B">5CE-B</option><option value="5IT-B">5IT-B</option>';
+    filterClass.value = '5CE-B';
   }
-  syncAdminSemesters();
-
+  syncAdminSubjectsAndSlots();
   renderAttendanceView();
 }
 
@@ -410,48 +496,7 @@ function selectCalendarDay(y, m, d) {
   if (filterDateInput) {
     filterDateInput.value = formatYMD(selectedDate);
   }
-  const filterSemType = document.getElementById('filterSemType');
-  const filterSem = document.getElementById('filterSem');
-  const filterClass = document.getElementById('filterClass');
-
-  function syncAdminSemesters() {
-    if (!filterSemType || !filterSem) return;
-    const isOdd = filterSemType.value === 'Odd Semester';
-    const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
-    const tag = isOdd ? 'Odd' : 'Even';
-    filterSem.innerHTML = sems
-      .map((s) => `<option value="${s}">Sem ${s} (${tag})</option>`)
-      .join('');
-    filterSem.value = String(isOdd ? 5 : 6);
-    syncAdminClasses();
-  }
-
-  function syncAdminClasses() {
-    if (!filterSem || !filterClass) return;
-    const sem = filterSem.value || '5';
-    filterClass.innerHTML = `
-      <option value="${sem}CE-B">${sem}CE-B</option>
-      <option value="${sem}IT-B">${sem}IT-B</option>
-    `;
-  }
-
-  if (filterSemType) {
-    filterSemType.addEventListener('change', () => {
-      syncAdminSemesters();
-      renderAttendanceView();
-    });
-  }
-  if (filterSem) {
-    filterSem.addEventListener('change', () => {
-      syncAdminClasses();
-      renderAttendanceView();
-    });
-  }
-  if (filterClass) {
-    filterClass.addEventListener('change', renderAttendanceView);
-  }
-  syncAdminSemesters();
-
+  syncAdminSubjectsAndSlots();
   renderAttendanceView();
 }
 
