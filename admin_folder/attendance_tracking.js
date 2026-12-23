@@ -157,7 +157,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', options);
 
   const dateInput = document.getElementById('attendanceDate');
-  if (dateInput) dateInput.value = now.toISOString().split('T')[0];
+  if (dateInput) {
+    dateInput.value = now.toISOString().split('T')[0];
+    dateInput.addEventListener('change', () => renderAbsentReport(getRecords()));
+  }
 
   const semesterTypeSelect = document.getElementById('semesterTypeSelect');
   const semesterSelect = document.getElementById('semesterSelect');
@@ -351,12 +354,7 @@ function renderAbsentReport(records) {
   const standardLectures = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
 
   const absents = records.filter((r) => r.status === 'Absent' || !r.status);
-  const datesSet = new Set([activeDate]);
-  absents.forEach((r) => {
-    if (r.date) datesSet.add(r.date);
-  });
-
-  const sortedDates = Array.from(datesSet).sort().reverse();
+  const sortedDates = [activeDate];
   let output = '';
 
   sortedDates.forEach((date) => {
