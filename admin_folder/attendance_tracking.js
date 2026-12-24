@@ -336,64 +336,58 @@ function renderAll() {
   renderAbsentReport(records);
 }
 
-const DAILY_LECTURE_HEADERS = {
-  Monday: {
-    'Lecture 1': 'Lecture 1 — .NET (BD) / ADV. JAVA (NC)',
-    'Lecture 2': 'Lecture 2 — .NET (BD) / ADV. JAVA (NC)',
-    'Lecture 3': 'Lecture 3 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
-    'Lecture 4': 'Lecture 4 — TOC (MS)',
-    'Lecture 5': 'Lecture 5 — AIML (CP)',
-    'Lecture 6': 'Lecture 6 — AIML (CP)'
-  },
-  Tuesday: {
-    'Lecture 1': 'Lecture 1 — AIML (CP)',
-    'Lecture 2': 'Lecture 2 — AIML (CP)',
-    'Lecture 3': 'Lecture 3 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
-    'Lecture 4': 'Lecture 4 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
-    'Lecture 5': 'Lecture 5 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
-    'Lecture 6': 'Lecture 6 — CCT (T&P Department)'
-  },
-  Wednesday: {
-    'Lecture 1': 'Lecture 1 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
-    'Lecture 2': 'Lecture 2 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
-    'Lecture 3': 'Lecture 3 — .NET (PJT) / ADV. JAVA (NC)',
-    'Lecture 4': 'Lecture 4 — .NET (PJT) / ADV. JAVA (NC)',
-    'Lecture 5': 'Lecture 5 — React (JMK)',
-    'Lecture 6': 'Lecture 6 — React (JMK)'
-  },
-  Thursday: {
-    'Lecture 1': 'Lecture 1 — AIML (HS)',
-    'Lecture 2': 'Lecture 2 — AIML (HS)',
-    'Lecture 3': 'Lecture 3 — React (SMS)',
-    'Lecture 4': 'Lecture 4 — React (SMS)',
-    'Lecture 5': 'Lecture 5 — .NET (BD) / ADV. JAVA (NC)',
-    'Lecture 6': 'Lecture 6 — .NET (BD) / ADV. JAVA (NC)'
-  },
-  Friday: {
-    'Lecture 1': 'Lecture 1 — React (SMS)',
-    'Lecture 2': 'Lecture 2 — React (SMS)',
-    'Lecture 3': 'Lecture 3 — TOC (MS)',
-    'Lecture 4': 'Lecture 4 — TOC (MS)',
-    'Lecture 5': 'Lecture 5 — CCT (T&P Department)',
-    'Lecture 6': 'Lecture 6 — CCT (T&P Department)'
-  },
-  Saturday: {
-    'Lecture 1': 'Lecture 1',
-    'Lecture 2': 'Lecture 2',
-    'Lecture 3': 'Lecture 3',
-    'Lecture 4': 'Lecture 4',
-    'Lecture 5': 'Lecture 5',
-    'Lecture 6': 'Lecture 6'
-  },
-  Sunday: {
-    'Lecture 1': 'Lecture 1',
-    'Lecture 2': 'Lecture 2',
-    'Lecture 3': 'Lecture 3',
-    'Lecture 4': 'Lecture 4',
-    'Lecture 5': 'Lecture 5',
-    'Lecture 6': 'Lecture 6'
-  }
+const DAILY_REPORT_SECTIONS = {
+  Monday: [
+    { title: 'Lectures 1, 2 — .NET (Faculty: BD)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'NET' },
+    { title: 'Lectures 1, 2 — ADV. Java (Faculty: NC)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'JAVA' },
+    { title: 'Lecture 3 — PD Batch 1 (Faculty: BNK)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'PD1' },
+    { title: 'Lecture 3 — PD Batch 2 / DM / EC', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'PD2' },
+    { title: 'Lecture 4 — TOC (Faculty: MS)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — AIML (Faculty: CP)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Tuesday: [
+    { title: 'Lectures 1, 2 — AIML (Faculty: CP)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — PD Batch 1 (Faculty: BNK)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'PD1' },
+    { title: 'Lectures 3, 4 — PD Batch 2 / DM / EC', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'PD2' },
+    { title: 'Lecture 5 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM / EC', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' },
+    { title: 'Lecture 6 — CCT (Faculty: T&P Department)', lectures: ['Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Wednesday: [
+    { title: 'Lectures 1, 2 — PD (Faculty: BNK)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — .NET (Faculty: PJT)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'NET' },
+    { title: 'Lectures 3, 4 — ADV. Java (Faculty: NC)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'JAVA' },
+    { title: 'Lectures 5, 6 — React (Faculty: JMK)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Thursday: [
+    { title: 'Lectures 1, 2 — AIML (Faculty: HS)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — React (Faculty: SMS)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — .NET (Faculty: BD)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'NET' },
+    { title: 'Lectures 5, 6 — ADV. Java (Faculty: NC)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'JAVA' }
+  ],
+  Friday: [
+    { title: 'Lectures 1, 2 — React (Faculty: SMS)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — TOC (Faculty: MS)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Saturday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Sunday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ]
 };
+
+function matchesSectionFilter(row, filterType) {
+  if (filterType === 'NET') return getElectiveLabel(row.class, row.roll) === '.NET';
+  if (filterType === 'JAVA') return getElectiveLabel(row.class, row.roll) === 'ADV. JAVA';
+  if (filterType === 'PD1') return getPdBatchLabel(row.class, row.roll) === 'PD Batch 1';
+  if (filterType === 'PD2') return getPdBatchLabel(row.class, row.roll) === 'PD Batch 2';
+  return true;
+}
 
 function getDayNameFromYMD(ymd) {
   const parts = String(ymd).split('-').map(Number);
@@ -408,62 +402,53 @@ function renderAbsentReport(records) {
   if (!reportEl) return;
 
   const activeDate = getLocalTodayYMD();
-  const standardLectures = ['Lecture 1', 'Lecture 2', 'Lecture 3', 'Lecture 4', 'Lecture 5', 'Lecture 6'];
-
   const absents = records.filter((r) => r.status === 'Absent' || !r.status);
-  const sortedDates = [activeDate];
-  let output = '';
+  const dayName = getDayNameFromYMD(activeDate);
+  const sections = DAILY_REPORT_SECTIONS[dayName] || DAILY_REPORT_SECTIONS.Monday;
+  const todayTotalAbsent = absents.filter((r) => r.date === activeDate).length;
 
-  sortedDates.forEach((date) => {
-    const dayName = getDayNameFromYMD(date);
-    const headerMap = DAILY_LECTURE_HEADERS[dayName] || DAILY_LECTURE_HEADERS.Monday;
-    const todayTotalAbsent = absents.filter((r) => r.date === date).length;
-    output += `📅 Date: ${date} (${dayName}) — Total Absent: ${todayTotalAbsent}\n`;
+  let output = `📅 Date: ${activeDate} (${dayName}) — Total Absent: ${todayTotalAbsent}\n`;
 
-    standardLectures.forEach((lecKey) => {
-      const lecTitle = headerMap[lecKey] || lecKey;
-      output += `=== ${lecTitle} ===\n`;
+  sections.forEach((sec) => {
+    output += `=== ${sec.title} ===\n`;
 
-      const comboMap = {
-        'Lecture 1': 'Lecture 1 & 2',
-        'Lecture 2': 'Lecture 1 & 2',
-        'Lecture 3': 'Lecture 3 & 4',
-        'Lecture 4': 'Lecture 3 & 4',
-        'Lecture 5': 'Lecture 5 & 6',
-        'Lecture 6': 'Lecture 5 & 6'
-      };
-      const matching = absents.filter((r) => {
-        if (r.date !== date) return false;
-        const parts = String(r.lecture || '').split(',').map((x) => x.trim());
-        return parts.includes(lecKey) || parts.includes(comboMap[lecKey]);
-      });
-
-      const ceRows = matching
-        .filter((r) => String(r.class).includes('CE'))
-        .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
-      const itRows = matching
-        .filter((r) => String(r.class).includes('IT'))
-        .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
-
-      output += `  CE (${ceRows.length} Absent)\n`;
-      if (ceRows.length === 0) {
-        output += `    (Empty - No absents)\n`;
-      } else {
-        ceRows.forEach((s) => {
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
-        });
-      }
-
-      output += `  IT (${itRows.length} Absent)\n`;
-      if (itRows.length === 0) {
-        output += `    (Empty - No absents)\n`;
-      } else {
-        itRows.forEach((s) => {
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
-        });
-      }
-      output += '\n';
+    const seen = new Set();
+    const matching = absents.filter((r) => {
+      if (r.date !== activeDate) return false;
+      const parts = String(r.lecture || '').split(',').map((x) => x.trim());
+      if (!parts.some((p) => sec.lectures.includes(p))) return false;
+      if (!matchesSectionFilter(r, sec.filter)) return false;
+      const uniq = `${r.class}::${r.roll}`;
+      if (seen.has(uniq)) return false;
+      seen.add(uniq);
+      return true;
     });
+
+    const ceRows = matching
+      .filter((r) => String(r.class).includes('CE'))
+      .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
+    const itRows = matching
+      .filter((r) => String(r.class).includes('IT'))
+      .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
+
+    output += `CE (${ceRows.length} Absent)\n`;
+    if (ceRows.length === 0) {
+      output += `    (Empty)\n`;
+    } else {
+      ceRows.forEach((s) => {
+        output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
+      });
+    }
+
+    output += `  IT (${itRows.length} Absent)\n`;
+    if (itRows.length === 0) {
+      output += `    (Empty)\n`;
+    } else {
+      itRows.forEach((s) => {
+        output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
+      });
+    }
+    output += '\n';
   });
 
   reportEl.textContent = output.trimEnd();
