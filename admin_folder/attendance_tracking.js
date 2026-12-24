@@ -379,6 +379,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const semesterTypeSelect = document.getElementById('semesterTypeSelect');
+  const semesterSelect = document.getElementById('semesterSelect');
+  const classSelect = document.getElementById('classSelect');
+
   renderFacultyControls();
   autoSelectFacultyForContext();
 
@@ -408,10 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
       renderFacultyControls();
     });
   }
-
-  const semesterTypeSelect = document.getElementById('semesterTypeSelect');
-  const semesterSelect = document.getElementById('semesterSelect');
-  const classSelect = document.getElementById('classSelect');
 
   function syncTrackerSemesters() {
     if (!semesterTypeSelect || !semesterSelect) return;
