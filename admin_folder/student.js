@@ -65,10 +65,18 @@ function getStudents() {
   }
 
   return list.map((st) => {
-    const stRecords = records.filter((r) => r.class === st.class && String(r.roll) === String(st.roll_no));
-    if (stRecords.length === 0) return st;
-    const presentCount = stRecords.filter((r) => r.status === 'Present').length;
-    const pct = Math.round((presentCount / stRecords.length) * 100);
+    const classSessions = new Set(
+      records.filter((r) => r.class === st.class).map((r) => `${r.date}::${r.lecture}`)
+    );
+    if (classSessions.size === 0) return { ...st, attendance_pct: 100 };
+
+    const absentSessions = new Set(
+      records
+        .filter((r) => r.class === st.class && String(r.roll) === String(st.roll_no) && r.status !== 'Present')
+        .map((r) => `${r.date}::${r.lecture}`)
+    );
+    const presentCount = Math.max(0, classSessions.size - absentSessions.size);
+    const pct = Math.round((presentCount / classSessions.size) * 100);
     return { ...st, attendance_pct: pct };
   });
 }

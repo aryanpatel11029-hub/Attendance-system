@@ -370,6 +370,8 @@ function renderAttendanceView() {
     ...s
   }));
 
+  const classDateHasLogs = storedRecords.some((rec) => rec.class === selectedClass && rec.date === selectedYMD);
+
   storedRecords.forEach((rec) => {
     if (rec.class === selectedClass && rec.date === selectedYMD) {
       const existing = baseStudents.find((s) => s.roll === rec.roll);
@@ -387,6 +389,15 @@ function renderAttendanceView() {
       }
     }
   });
+
+  if (classDateHasLogs) {
+    baseStudents.forEach((s) => {
+      if (s.status === 'Not Marked') {
+        s.status = 'Present';
+        s.time = 'Auto';
+      }
+    });
+  }
 
   // Compute metrics
   const total = baseStudents.length;
