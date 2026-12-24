@@ -182,7 +182,10 @@ function getDynamicDashboardData() {
 
   const totalStudents = students.length;
   const todayAbsent = todayAbsentRolls.size;
-  const todayPresent = todayPresentRolls.size;
+  const explicitPresent = todayPresentRolls.size;
+  const todayPresent = explicitPresent === 0 && todayAbsent > 0
+    ? Math.max(0, totalStudents - todayAbsent)
+    : explicitPresent;
 
   const statStudentsEl = document.getElementById('statStudents');
   const statAbsentEl = document.getElementById('statAbsent');
@@ -191,24 +194,32 @@ function getDynamicDashboardData() {
   if (statAbsentEl) statAbsentEl.textContent = todayAbsent;
   if (statPresentEl) statPresentEl.textContent = todayPresent;
 
-  return { totalStudents, todayPresent, todayAbsent, todayRecords, records };
+  return { totalStudents, todayPresent, todayAbsent, explicitPresent, todayRecords, records };
 }
 
-function renderSlotBreakdown(todayRecords) {
+function renderSlotBreakdown(todayRecords, totalStudents) {
   const container = document.getElementById('slotBreakdown');
   if (!container) return;
+
+  const comboMap = {
+    'Lecture 1': 'Lecture 1 & 2',
+    'Lecture 2': 'Lecture 1 & 2',
+    'Lecture 3': 'Lecture 3 & 4',
+    'Lecture 4': 'Lecture 3 & 4',
+    'Lecture 5': 'Lecture 5 & 6',
+    'Lecture 6': 'Lecture 5 & 6'
+  };
 
   const slots = ['Lecture 1', 'Lecture 2', 'Lecture 3', 'Lecture 4', 'Lecture 5', 'Lecture 6'];
   const rowsHtml = slots
     .map((slotName) => {
-      const matching = todayRecords.filter((r) =>
-        String(r.lecture || '')
-          .split(',')
-          .map((x) => x.trim())
-          .includes(slotName)
-      );
-      const p = matching.filter((r) => r.status === 'Present').length;
+      const matching = todayRecords.filter((r) => {
+        const parts = String(r.lecture || '').split(',').map((x) => x.trim());
+        return parts.includes(slotName) || parts.includes(comboMap[slotName]);
+      });
+      const explicitP = matching.filter((r) => r.status === 'Present').length;
       const a = matching.filter((r) => r.status !== 'Present').length;
+      const p = explicitP === 0 && a > 0 ? Math.max(0, totalStudents - a) : explicitP;
       return `
         <div class="slot-breakdown-row">
           <span>${escapeHtml(slotName)}</span>
@@ -305,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const dashData = getDynamicDashboardData();
   updateAttendanceGauge();
-  renderSlotBreakdown(dashData.todayRecords);
+  renderSlotBreakdown(dashData.todayRecords, dashData.totalStudents);
   renderRecentActivity(dashData.records);
 
   const dashSemType = document.getElementById('dashSemType');
