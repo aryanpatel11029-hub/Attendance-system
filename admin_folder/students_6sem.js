@@ -71,16 +71,16 @@ window.SEM6_STUDENTS = [
   { roll: '50', enrollment: '25SOECE13082', class: '6CE-B', name: 'MALAVIYA PRIYANK ASHVINBHAI' }
 ];
 
-const DOTNET_CE_ROLLS = new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
-const DOTNET_IT_ROLLS = new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
+window.DOTNET_CE_ROLLS = new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
+window.DOTNET_IT_ROLLS = new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
 
 window.SEM6_STUDENTS.forEach((st) => {
   const r = parseInt(st.roll, 10);
   if (st.class === '6CE-B') {
     st.batch = r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
-    st.elective = DOTNET_CE_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+    st.elective = window.DOTNET_CE_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
   } else if (st.class === '6IT-B') {
     st.batch = 'PD Batch 2';
-    st.elective = DOTNET_IT_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+    st.elective = window.DOTNET_IT_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
   }
 });
