@@ -199,6 +199,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (semesterSelect) semesterSelect.addEventListener('change', syncTrackerClasses);
   syncTrackerSemesters();
 
+  const selectAllLectures = document.getElementById('selectAllLectures');
+  const lectureCheckboxes = document.querySelectorAll('input[name="lectures"]');
+  if (selectAllLectures) {
+    selectAllLectures.addEventListener('change', (e) => {
+      lectureCheckboxes.forEach((cb) => {
+        cb.checked = e.target.checked;
+      });
+    });
+    lectureCheckboxes.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        selectAllLectures.checked = Array.from(lectureCheckboxes).every((item) => item.checked);
+      });
+    });
+  }
+
   const form = document.getElementById('attendanceForm');
   if (form) {
     form.addEventListener('submit', (e) => {

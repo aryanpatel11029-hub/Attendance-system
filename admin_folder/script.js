@@ -191,7 +191,40 @@ function getDynamicDashboardData() {
   if (statAbsentEl) statAbsentEl.textContent = todayAbsent;
   if (statPresentEl) statPresentEl.textContent = todayPresent;
 
-  return { totalStudents, todayPresent, todayAbsent, records };
+  return { totalStudents, todayPresent, todayAbsent, todayRecords, records };
+}
+
+function renderSlotBreakdown(todayRecords) {
+  const container = document.getElementById('slotBreakdown');
+  if (!container) return;
+
+  const slots = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
+  const rowsHtml = slots
+    .map((slotName) => {
+      const matching = todayRecords.filter((r) =>
+        String(r.lecture || '')
+          .split(',')
+          .map((x) => x.trim())
+          .includes(slotName)
+      );
+      const p = matching.filter((r) => r.status === 'Present').length;
+      const a = matching.filter((r) => r.status !== 'Present').length;
+      return `
+        <div class="slot-breakdown-row">
+          <span>${escapeHtml(slotName)}</span>
+          <span class="slot-breakdown-counts">
+            <span class="slot-cnt-p">P: ${p}</span>
+            <span class="slot-cnt-a">A: ${a}</span>
+          </span>
+        </div>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="slot-breakdown-title">All Day Slots (Today)</div>
+    ${rowsHtml}
+  `;
 }
 
 function renderRecentActivity(records) {
@@ -272,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const dashData = getDynamicDashboardData();
   updateAttendanceGauge();
+  renderSlotBreakdown(dashData.todayRecords);
   renderRecentActivity(dashData.records);
 
   const dashSemType = document.getElementById('dashSemType');
@@ -409,7 +443,7 @@ function updateAttendanceGauge() {
   const present = parseInt(presentEl.textContent.replace(/,/g, ''), 10) || 0;
   const absent = parseInt(absentEl.textContent.replace(/,/g, ''), 10) || 0;
   const marked = present + absent;
-  const pct = marked > 0 ? Math.round((present / marked) * 100) : 100;
+  const pct = marked > 0 ? Math.round((present / marked) * 100) : 0;
 
   gaugeEl.style.background = `conic-gradient(#4f46e5 0% ${pct}%, #e2e8f0 ${pct}% 100%)`;
   pctEl.textContent = `${pct}%`;
