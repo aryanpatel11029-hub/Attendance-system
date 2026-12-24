@@ -30,13 +30,28 @@ const DEFAULT_STUDENTS_DATA = [
 ];
 
 function getStudents() {
+  let list = DEFAULT_STUDENTS_DATA;
   try {
     const saved = localStorage.getItem('portal_students_v2');
-    if (saved) return JSON.parse(saved);
+    if (saved) list = JSON.parse(saved);
   } catch (e) {
     console.error(e);
   }
-  return DEFAULT_STUDENTS_DATA;
+
+  let records = [];
+  try {
+    records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+  } catch (e) {
+    records = [];
+  }
+
+  return list.map((st) => {
+    const stRecords = records.filter((r) => r.class === st.class && String(r.roll) === String(st.roll_no));
+    if (stRecords.length === 0) return st;
+    const presentCount = stRecords.filter((r) => r.status === 'Present').length;
+    const pct = Math.round((presentCount / stRecords.length) * 100);
+    return { ...st, attendance_pct: pct };
+  });
 }
 
 function saveStudents(students) {

@@ -141,6 +141,94 @@ function getSlotStatus(slotStr, nowMinutes) {
   return { label: 'Upcoming', cls: 'upcoming', startMin };
 }
 
+function getLocalTodayYMD() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getDynamicDashboardData() {
+  let students = [];
+  try {
+    const savedStudents = localStorage.getItem('portal_students_v2');
+    if (savedStudents) {
+      students = JSON.parse(savedStudents);
+    } else if (Array.isArray(window.SEM6_STUDENTS)) {
+      students = window.SEM6_STUDENTS;
+    }
+  } catch (e) {
+    students = Array.isArray(window.SEM6_STUDENTS) ? window.SEM6_STUDENTS : [];
+  }
+
+  let records = [];
+  try {
+    records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+  } catch (e) {
+    records = [];
+  }
+
+  const todayYMD = getLocalTodayYMD();
+  const todayRecords = records.filter((r) => r.date === todayYMD);
+  const todayAbsentRolls = new Set();
+  const todayPresentRolls = new Set();
+
+  todayRecords.forEach((r) => {
+    const key = `${r.class}::${r.roll}`;
+    if (r.status === 'Present') {
+      todayPresentRolls.add(key);
+    } else {
+      todayAbsentRolls.add(key);
+    }
+  });
+
+  const totalStudents = students.length;
+  const todayAbsent = todayAbsentRolls.size;
+  const todayPresent = todayPresentRolls.size;
+
+  const statStudentsEl = document.getElementById('statStudents');
+  const statAbsentEl = document.getElementById('statAbsent');
+  const statPresentEl = document.getElementById('statPresent');
+  if (statStudentsEl) statStudentsEl.textContent = totalStudents;
+  if (statAbsentEl) statAbsentEl.textContent = todayAbsent;
+  if (statPresentEl) statPresentEl.textContent = todayPresent;
+
+  return { totalStudents, todayPresent, todayAbsent, records };
+}
+
+function renderRecentActivity(records) {
+  const listEl = document.getElementById('recentActivityList');
+  if (!listEl || !Array.isArray(records) || records.length === 0) return;
+
+  const latest = records.slice(0, 4);
+  listEl.innerHTML = latest
+    .map((r) => {
+      const isPresent = r.status === 'Present';
+      const bgColor = isPresent ? '#10b981' : '#ef4444';
+      const icon = isPresent ? 'check' : 'user-x';
+      const title = isPresent ? 'Student marked Present' : 'Attendance recorded';
+      const subtitle = `${escapeHtml(r.class)} - Roll ${escapeHtml(r.roll)} (${escapeHtml(r.name)})`;
+      const timeLabel = escapeHtml(r.date || 'Today');
+      return `
+        <li class="activity-item">
+          <div class="act-left">
+            <div class="act-badge-icon" style="background: ${bgColor};">
+              <i data-lucide="${icon}" style="width: 16px; height: 16px;"></i>
+            </div>
+            <div class="act-detail">
+              <h5>${title}</h5>
+              <p>${subtitle}</p>
+            </div>
+          </div>
+          <span class="act-time">${timeLabel}</span>
+        </li>
+      `;
+    })
+    .join('');
+
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') {
     lucide.createIcons();
@@ -182,7 +270,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const footerYearEl = document.getElementById('footerYear');
   if (footerYearEl) footerYearEl.textContent = year;
 
+  const dashData = getDynamicDashboardData();
   updateAttendanceGauge();
+  renderRecentActivity(dashData.records);
 
   const dashSemType = document.getElementById('dashSemType');
   const dashSem = document.getElementById('dashSem');
@@ -319,7 +409,7 @@ function updateAttendanceGauge() {
   const present = parseInt(presentEl.textContent.replace(/,/g, ''), 10) || 0;
   const absent = parseInt(absentEl.textContent.replace(/,/g, ''), 10) || 0;
   const marked = present + absent;
-  const pct = marked > 0 ? Math.round((present / marked) * 100) : 80;
+  const pct = marked > 0 ? Math.round((present / marked) * 100) : 100;
 
   gaugeEl.style.background = `conic-gradient(#4f46e5 0% ${pct}%, #e2e8f0 ${pct}% 100%)`;
   pctEl.textContent = `${pct}%`;
