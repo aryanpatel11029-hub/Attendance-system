@@ -425,14 +425,19 @@ function renderAbsentReport(records) {
       const lecTitle = headerMap[lecKey] || lecKey;
       output += `=== ${lecTitle} ===\n`;
 
-      const matching = absents.filter(
-        (r) =>
-          r.date === date &&
-          String(r.lecture || '')
-            .split(',')
-            .map((x) => x.trim())
-            .includes(lecKey)
-      );
+      const comboMap = {
+        'Lecture 1': 'Lecture 1 & 2',
+        'Lecture 2': 'Lecture 1 & 2',
+        'Lecture 3': 'Lecture 3 & 4',
+        'Lecture 4': 'Lecture 3 & 4',
+        'Lecture 5': 'Lecture 5 & 6',
+        'Lecture 6': 'Lecture 5 & 6'
+      };
+      const matching = absents.filter((r) => {
+        if (r.date !== date) return false;
+        const parts = String(r.lecture || '').split(',').map((x) => x.trim());
+        return parts.includes(lecKey) || parts.includes(comboMap[lecKey]);
+      });
 
       const ceRows = matching
         .filter((r) => String(r.class).includes('CE'))
