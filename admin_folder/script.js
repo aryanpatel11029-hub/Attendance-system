@@ -198,7 +198,7 @@ function renderSlotBreakdown(todayRecords) {
   const container = document.getElementById('slotBreakdown');
   if (!container) return;
 
-  const slots = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
+  const slots = ['Lecture 1', 'Lecture 2', 'Lecture 3', 'Lecture 4', 'Lecture 5', 'Lecture 6'];
   const rowsHtml = slots
     .map((slotName) => {
       const matching = todayRecords.filter((r) =>

@@ -211,21 +211,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (semesterSelect) semesterSelect.addEventListener('change', syncTrackerClasses);
   syncTrackerSemesters();
 
-  const selectAllLectures = document.getElementById('selectAllLectures');
-  const lectureCheckboxes = document.querySelectorAll('input[name="lectures"]');
-  if (selectAllLectures) {
-    selectAllLectures.addEventListener('change', (e) => {
-      lectureCheckboxes.forEach((cb) => {
-        cb.checked = e.target.checked;
-      });
-    });
-    lectureCheckboxes.forEach((cb) => {
-      cb.addEventListener('change', () => {
-        selectAllLectures.checked = Array.from(lectureCheckboxes).every((item) => item.checked);
-      });
-    });
-  }
-
   const form = document.getElementById('attendanceForm');
   if (form) {
     form.addEventListener('submit', (e) => {
@@ -344,39 +329,60 @@ function renderAll() {
 
 const DAILY_LECTURE_HEADERS = {
   Monday: {
-    'Lecture 1 & 2': 'Lectures 1, 2 — .NET (BD) / ADV. Java (NC)',
-    'Lecture 3 & 4': 'Lectures 3, 4 — PD / TOC (MS)',
-    'Lecture 5 & 6': 'Lectures 5, 6 — AIML (CP)'
+    'Lecture 1': 'Lecture 1 — .NET (BD) / ADV. JAVA (NC)',
+    'Lecture 2': 'Lecture 2 — .NET (BD) / ADV. JAVA (NC)',
+    'Lecture 3': 'Lecture 3 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
+    'Lecture 4': 'Lecture 4 — TOC (MS)',
+    'Lecture 5': 'Lecture 5 — AIML (CP)',
+    'Lecture 6': 'Lecture 6 — AIML (CP)'
   },
   Tuesday: {
-    'Lecture 1 & 2': 'Lectures 1, 2 — AIML (CP)',
-    'Lecture 3 & 4': 'Lectures 3, 4 — PD / DM / EC',
-    'Lecture 5 & 6': 'Lectures 5, 6 — PD / CCT (T&P Department)'
+    'Lecture 1': 'Lecture 1 — AIML (CP)',
+    'Lecture 2': 'Lecture 2 — AIML (CP)',
+    'Lecture 3': 'Lecture 3 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
+    'Lecture 4': 'Lecture 4 — PD Batch 1 (BNK) / PD Batch 2 (Library) / DM (VB) / EC (RKI)',
+    'Lecture 5': 'Lecture 5 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
+    'Lecture 6': 'Lecture 6 — CCT (T&P Department)'
   },
   Wednesday: {
-    'Lecture 1 & 2': 'Lectures 1, 2 — PD (Faculty: BNK) / DM / EC',
-    'Lecture 3 & 4': 'Lectures 3, 4 — .NET (PJT) / ADV. Java (NC)',
-    'Lecture 5 & 6': 'Lectures 5, 6 — React (JMK)'
+    'Lecture 1': 'Lecture 1 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
+    'Lecture 2': 'Lecture 2 — PD Batch 1 (Library) / PD Batch 2 (BNK) / DM (Library) / EC (Library)',
+    'Lecture 3': 'Lecture 3 — .NET (PJT) / ADV. JAVA (NC)',
+    'Lecture 4': 'Lecture 4 — .NET (PJT) / ADV. JAVA (NC)',
+    'Lecture 5': 'Lecture 5 — React (JMK)',
+    'Lecture 6': 'Lecture 6 — React (JMK)'
   },
   Thursday: {
-    'Lecture 1 & 2': 'Lectures 1, 2 — AIML (HS)',
-    'Lecture 3 & 4': 'Lectures 3, 4 — React (SMS)',
-    'Lecture 5 & 6': 'Lectures 5, 6 — .NET (BD) / ADV. Java (NC)'
+    'Lecture 1': 'Lecture 1 — AIML (HS)',
+    'Lecture 2': 'Lecture 2 — AIML (HS)',
+    'Lecture 3': 'Lecture 3 — React (SMS)',
+    'Lecture 4': 'Lecture 4 — React (SMS)',
+    'Lecture 5': 'Lecture 5 — .NET (BD) / ADV. JAVA (NC)',
+    'Lecture 6': 'Lecture 6 — .NET (BD) / ADV. JAVA (NC)'
   },
   Friday: {
-    'Lecture 1 & 2': 'Lectures 1, 2 — React (SMS)',
-    'Lecture 3 & 4': 'Lectures 3, 4 — TOC (MS)',
-    'Lecture 5 & 6': 'Lectures 5, 6 — CCT (T&P Department)'
+    'Lecture 1': 'Lecture 1 — React (SMS)',
+    'Lecture 2': 'Lecture 2 — React (SMS)',
+    'Lecture 3': 'Lecture 3 — TOC (MS)',
+    'Lecture 4': 'Lecture 4 — TOC (MS)',
+    'Lecture 5': 'Lecture 5 — CCT (T&P Department)',
+    'Lecture 6': 'Lecture 6 — CCT (T&P Department)'
   },
   Saturday: {
-    'Lecture 1 & 2': 'Lectures 1, 2',
-    'Lecture 3 & 4': 'Lectures 3, 4',
-    'Lecture 5 & 6': 'Lectures 5, 6'
+    'Lecture 1': 'Lecture 1',
+    'Lecture 2': 'Lecture 2',
+    'Lecture 3': 'Lecture 3',
+    'Lecture 4': 'Lecture 4',
+    'Lecture 5': 'Lecture 5',
+    'Lecture 6': 'Lecture 6'
   },
   Sunday: {
-    'Lecture 1 & 2': 'Lectures 1, 2',
-    'Lecture 3 & 4': 'Lectures 3, 4',
-    'Lecture 5 & 6': 'Lectures 5, 6'
+    'Lecture 1': 'Lecture 1',
+    'Lecture 2': 'Lecture 2',
+    'Lecture 3': 'Lecture 3',
+    'Lecture 4': 'Lecture 4',
+    'Lecture 5': 'Lecture 5',
+    'Lecture 6': 'Lecture 6'
   }
 };
 
@@ -393,7 +399,7 @@ function renderAbsentReport(records) {
   if (!reportEl) return;
 
   const activeDate = getLocalTodayYMD();
-  const standardLectures = ['Lecture 1 & 2', 'Lecture 3 & 4', 'Lecture 5 & 6'];
+  const standardLectures = ['Lecture 1', 'Lecture 2', 'Lecture 3', 'Lecture 4', 'Lecture 5', 'Lecture 6'];
 
   const absents = records.filter((r) => r.status === 'Absent' || !r.status);
   const sortedDates = [activeDate];
