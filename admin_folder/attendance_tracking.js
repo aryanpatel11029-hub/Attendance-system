@@ -254,6 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const rolls = [...new Set(rawRolls.split(/[\s,]+/).map((r) => r.trim()).filter(Boolean))];
       let records = getRecords();
       let addedCount = 0;
+      const skippedElective = [];
 
       rolls.forEach((roll) => {
         let targetClass = cls;
@@ -264,6 +265,15 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (cls === 'PD Batch 2') {
           const rNum = parseInt(roll, 10);
           targetClass = !Number.isNaN(rNum) && rNum >= 36 && rNum <= 50 ? '6CE-B' : '6IT-B';
+        }
+
+        if ((cls === '.NET - 6CE-B' || cls === '.NET - 6IT-B') && getElectiveLabel(targetClass, roll) !== '.NET') {
+          skippedElective.push(roll);
+          return;
+        }
+        if ((cls === 'ADV. JAVA - 6CE-B' || cls === 'ADV. JAVA - 6IT-B') && getElectiveLabel(targetClass, roll) !== 'ADV. JAVA') {
+          skippedElective.push(roll);
+          return;
         }
 
         const studentName = resolveStudentName(targetClass, roll);
@@ -295,7 +305,11 @@ document.addEventListener('DOMContentLoaded', () => {
       saveRecords(records);
       renderAll();
       document.getElementById('rollNosInput').value = '';
-      showAlert(`${addedCount} student(s) marked as ${status} for ${attDate} successfully.`, true);
+      if (skippedElective.length > 0) {
+        showAlert(`${addedCount} student(s) marked as ${status}. Skipped (not in ${cls}): ${skippedElective.join(', ')}`, addedCount > 0);
+      } else {
+        showAlert(`${addedCount} student(s) marked as ${status} for ${attDate} successfully.`, true);
+      }
     });
   }
 
