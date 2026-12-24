@@ -7,10 +7,20 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+const DOTNET_CE_SET = new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
+const DOTNET_IT_SET = new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
+
 function getStudentBatch(cls, rollNo) {
   const r = parseInt(rollNo, 10);
   if (cls === '6CE-B' && !Number.isNaN(r)) return r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
   if (cls === '6IT-B') return 'PD Batch 2';
+  return '-';
+}
+
+function getStudentElective(cls, rollNo) {
+  const r = parseInt(rollNo, 10);
+  if (cls === '6CE-B' && !Number.isNaN(r)) return DOTNET_CE_SET.has(r) ? '.NET' : 'ADV. JAVA';
+  if (cls === '6IT-B' && !Number.isNaN(r)) return DOTNET_IT_SET.has(r) ? '.NET' : 'ADV. JAVA';
   return '-';
 }
 
@@ -20,6 +30,7 @@ const SEM6_DEFAULT_ROWS = (window.SEM6_STUDENTS || []).map((st, idx) => ({
   name: st.name,
   class: st.class,
   batch: st.batch || getStudentBatch(st.class, st.roll),
+  elective: st.elective || getStudentElective(st.class, st.roll),
   attendance_pct: 90
 }));
 
@@ -209,10 +220,11 @@ function renderStudentsTable() {
     const semMatch = st.class.match(/^([1-8])/);
     const stSem = semMatch ? Number(semMatch[1]) : 5;
     const stBatch = st.batch || getStudentBatch(st.class, st.roll_no);
+    const stElective = st.elective || getStudentElective(st.class, st.roll_no);
     const matchesSemType = semType === 'All' || (semType === 'Odd' ? stSem % 2 === 1 : stSem % 2 === 0);
     const matchesSem = semVal === 'All' || stSem === Number(semVal);
     const matchesClass = selectedClass === 'All' || st.class === selectedClass;
-    const matchesBatch = selectedBatch === 'All' || stBatch === selectedBatch;
+    const matchesBatch = selectedBatch === 'All' || stBatch === selectedBatch || stElective === selectedBatch;
     const matchesQuery =
       !query ||
       st.name.toLowerCase().includes(query) ||
@@ -256,7 +268,7 @@ function renderStudentsTable() {
           <td>${idx + 1}</td>
           <td><strong>${escapeHtml(st.roll_no)}</strong></td>
           <td>${escapeHtml(st.name)}</td>
-          <td><span class="class-badge">${escapeHtml(st.class)}</span>${getStudentBatch(st.class, st.roll_no) !== '-' ? ` <span class="class-badge" style="background:#ede9fe;color:#5b21b6;">${escapeHtml(getStudentBatch(st.class, st.roll_no))}</span>` : ''}</td>
+          <td><span class="class-badge">${escapeHtml(st.class)}</span>${getStudentBatch(st.class, st.roll_no) !== '-' ? ` <span class="class-badge" style="background:#ede9fe;color:#5b21b6;">${escapeHtml(getStudentBatch(st.class, st.roll_no))}</span>` : ''}${getStudentElective(st.class, st.roll_no) !== '-' ? ` <span class="class-badge" style="background:#dcfce7;color:#166534;">${escapeHtml(getStudentElective(st.class, st.roll_no))}</span>` : ''}</td>
           <td>
             <div class="pct-bar-wrap">
               <div class="pct-bar-fill" style="width: ${pct}%; background: ${color};"></div>

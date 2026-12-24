@@ -132,6 +132,9 @@ function getLocalTodayYMD() {
   return `${y}-${m}-${day}`;
 }
 
+const DOTNET_CE_ROLLS = new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
+const DOTNET_IT_ROLLS = new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
+
 function getPdBatchLabel(cls, roll) {
   const r = parseInt(roll, 10);
   if (cls === '6CE-B' && !Number.isNaN(r)) {
@@ -140,6 +143,13 @@ function getPdBatchLabel(cls, roll) {
   if (cls === '6IT-B') {
     return 'PD Batch 2';
   }
+  return '';
+}
+
+function getElectiveLabel(cls, roll) {
+  const r = parseInt(roll, 10);
+  if (cls === '6CE-B' && !Number.isNaN(r)) return DOTNET_CE_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  if (cls === '6IT-B' && !Number.isNaN(r)) return DOTNET_IT_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
   return '';
 }
 
@@ -436,8 +446,8 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         ceRows.forEach((s) => {
-          const batchTag = getPdBatchLabel(s.class, s.roll);
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${batchTag ? ` [${batchTag}]` : ''}\n`;
+          const tags = [getPdBatchLabel(s.class, s.roll), getElectiveLabel(s.class, s.roll)].filter(Boolean).join(' | ');
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${tags ? ` [${tags}]` : ''}\n`;
         });
       }
 
@@ -446,8 +456,8 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         itRows.forEach((s) => {
-          const batchTag = getPdBatchLabel(s.class, s.roll);
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${batchTag ? ` [${batchTag}]` : ''}\n`;
+          const tags = [getPdBatchLabel(s.class, s.roll), getElectiveLabel(s.class, s.roll)].filter(Boolean).join(' | ');
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${tags ? ` [${tags}]` : ''}\n`;
         });
       }
       output += '\n';
