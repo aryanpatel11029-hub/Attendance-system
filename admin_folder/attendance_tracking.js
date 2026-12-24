@@ -674,22 +674,41 @@ function renderAbsentReport(records) {
       .filter((r) => String(r.class).includes('IT'))
       .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
 
-    output += `CE (${ceRows.length} Absent)\n`;
+    const ceAbsentSet = new Set(ceRows.map((s) => String(s.roll)));
+    const itAbsentSet = new Set(itRows.map((s) => String(s.roll)));
+
+    const allSem6 = Array.isArray(window.SEM6_STUDENTS) ? window.SEM6_STUDENTS : [];
+    const cePresentRolls = allSem6
+      .filter((st) => st.class === '6CE-B' && matchesSectionFilter(st, sec.filter) && !ceAbsentSet.has(String(st.roll)))
+      .map((st) => st.roll)
+      .sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+    const itPresentRolls = allSem6
+      .filter((st) => st.class === '6IT-B' && matchesSectionFilter(st, sec.filter) && !itAbsentSet.has(String(st.roll)))
+      .map((st) => st.roll)
+      .sort((a, b) => (parseInt(a, 10) || 0) - (parseInt(b, 10) || 0));
+
+    output += `CE (${ceRows.length} Absent | ${cePresentRolls.length} Present)\n`;
     if (ceRows.length === 0) {
       output += `    (Empty)\n`;
     } else {
       ceRows.forEach((s) => {
         output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
       });
+      if (cePresentRolls.length > 0) {
+        output += `  CE Present (${cePresentRolls.length}): ${cePresentRolls.join(', ')}\n`;
+      }
     }
 
-    output += `  IT (${itRows.length} Absent)\n`;
+    output += `  IT (${itRows.length} Absent | ${itPresentRolls.length} Present)\n`;
     if (itRows.length === 0) {
       output += `    (Empty)\n`;
     } else {
       itRows.forEach((s) => {
         output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
       });
+      if (itPresentRolls.length > 0) {
+        output += `  IT Present (${itPresentRolls.length}): ${itPresentRolls.join(', ')}\n`;
+      }
     }
     output += '\n';
   });
