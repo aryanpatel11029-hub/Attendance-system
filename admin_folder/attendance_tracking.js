@@ -220,7 +220,14 @@ document.addEventListener('DOMContentLoaded', () => {
       <option value="" disabled selected>Select Class</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
-      ${sem === '6' ? '<option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option><option value="PD Batch 2">PD Batch 2 (6CE-B: 36-50 &amp; 6IT-B: 1-17)</option>' : ''}
+      ${sem === '6' ? `
+        <option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option>
+        <option value="PD Batch 2">PD Batch 2 (6CE-B: 36-50 &amp; 6IT-B: 1-17)</option>
+        <option value=".NET - 6CE-B">.NET — 6CE-B</option>
+        <option value=".NET - 6IT-B">.NET — 6IT-B</option>
+        <option value="ADV. JAVA - 6CE-B">ADV. JAVA — 6CE-B</option>
+        <option value="ADV. JAVA - 6IT-B">ADV. JAVA — 6IT-B</option>
+      ` : ''}
     `;
   }
 
@@ -250,8 +257,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       rolls.forEach((roll) => {
         let targetClass = cls;
-        if (cls === 'PD Batch 1') {
+        if (cls === 'PD Batch 1' || cls === '.NET - 6CE-B' || cls === 'ADV. JAVA - 6CE-B') {
           targetClass = '6CE-B';
+        } else if (cls === '.NET - 6IT-B' || cls === 'ADV. JAVA - 6IT-B') {
+          targetClass = '6IT-B';
         } else if (cls === 'PD Batch 2') {
           const rNum = parseInt(roll, 10);
           targetClass = !Number.isNaN(rNum) && rNum >= 36 && rNum <= 50 ? '6CE-B' : '6IT-B';
