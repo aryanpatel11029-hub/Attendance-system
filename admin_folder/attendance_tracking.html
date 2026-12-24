@@ -111,16 +111,32 @@
         <p style="color: #64748b; font-size: 14px; margin: 0;">Summary showing counts and lists for absent students only:</p>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <input type="text" id="whatsappPhone" placeholder="WhatsApp No (e.g. 919876543210)" style="padding: 8px 10px; font-size: 13px; min-width: 190px; flex: 0 1 auto;">
+        <select id="facultySelect" style="padding: 8px 10px; font-size: 13px; min-width: 170px; flex: 0 1 auto;"></select>
+        <input type="text" id="whatsappPhone" placeholder="WhatsApp No (e.g. 919876543210)" style="padding: 8px 10px; font-size: 13px; min-width: 185px; flex: 0 1 auto;">
+        <button type="button" class="btn-secondary" style="background-color: #4f46e5;" onclick="toggleFacultyPanel()">Edit Faculty</button>
         <button type="button" class="btn-secondary" onclick="copyReportText()">Copy Report</button>
         <button type="button" class="btn-secondary" style="background-color: #16a34a;" onclick="sendReportWhatsApp()">Send on WhatsApp</button>
       </div>
+    </div>
+
+    <div id="facultyManagerPanel" class="faculty-panel" style="display: none;">
+      <div class="faculty-panel-header">
+        <strong>Faculty WhatsApp Numbers (Saved Automatically)</strong>
+        <button type="button" class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="toggleFacultyPanel()">Close</button>
+      </div>
+      <div id="facultyContactsGrid" class="faculty-grid"></div>
+      <form id="addFacultyForm" class="faculty-add-row">
+        <input type="text" id="newFacultyCode" placeholder="Short Name (e.g. BNK)" required>
+        <input type="text" id="newFacultyLabel" placeholder="Subject / Role (e.g. PD)" required>
+        <input type="text" id="newFacultyPhone" placeholder="WhatsApp No (e.g. 919876543210)">
+        <button type="submit" class="btn-secondary">Add Faculty</button>
+      </form>
     </div>
 
     <div class="report-box" id="reportContent">No absent records to format yet.</div>
   </div>
 
   <script src="students_6sem.js?v=5"></script>
-  <script src="attendance_tracking.js?v=19"></script>
+  <script src="attendance_tracking.js?v=20"></script>
 </body>
 </html>

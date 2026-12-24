@@ -152,6 +152,178 @@ function getElectiveLabel(cls, roll) {
   return '';
 }
 
+const DEFAULT_FACULTY_CONTACTS = [
+  { code: 'Counselor', label: 'Dr. Chhaya Patel', phone: '' },
+  { code: 'HS', label: 'AIML (HS)', phone: '' },
+  { code: 'CP', label: 'AIML (CP)', phone: '' },
+  { code: 'SMS', label: 'React (SMS)', phone: '' },
+  { code: 'JMK', label: 'React (JMK)', phone: '' },
+  { code: 'BD', label: '.NET (BD)', phone: '' },
+  { code: 'PJT', label: '.NET (PJT)', phone: '' },
+  { code: 'NC', label: 'ADV. Java (NC)', phone: '' },
+  { code: 'BNK', label: 'PD (BNK)', phone: '' },
+  { code: 'MS', label: 'TOC (MS)', phone: '' },
+  { code: 'T&P', label: 'CCT (T&P Dept)', phone: '' }
+];
+
+const FACULTY_SCHEDULE_MAP = {
+  Monday: {
+    'Lecture 1': 'BD',
+    'Lecture 2': 'BD',
+    'Lecture 1 & 2': 'BD',
+    'Lecture 3': 'BNK',
+    'Lecture 4': 'MS',
+    'Lecture 3 & 4': 'BNK',
+    'Lecture 5': 'CP',
+    'Lecture 6': 'CP',
+    'Lecture 5 & 6': 'CP'
+  },
+  Tuesday: {
+    'Lecture 1': 'CP',
+    'Lecture 2': 'CP',
+    'Lecture 1 & 2': 'CP',
+    'Lecture 3': 'BNK',
+    'Lecture 4': 'BNK',
+    'Lecture 3 & 4': 'BNK',
+    'Lecture 5': 'BNK',
+    'Lecture 6': 'T&P',
+    'Lecture 5 & 6': 'T&P'
+  },
+  Wednesday: {
+    'Lecture 1': 'BNK',
+    'Lecture 2': 'BNK',
+    'Lecture 1 & 2': 'BNK',
+    'Lecture 3': 'PJT',
+    'Lecture 4': 'PJT',
+    'Lecture 3 & 4': 'PJT',
+    'Lecture 5': 'JMK',
+    'Lecture 6': 'JMK',
+    'Lecture 5 & 6': 'JMK'
+  },
+  Thursday: {
+    'Lecture 1': 'HS',
+    'Lecture 2': 'HS',
+    'Lecture 1 & 2': 'HS',
+    'Lecture 3': 'SMS',
+    'Lecture 4': 'SMS',
+    'Lecture 3 & 4': 'SMS',
+    'Lecture 5': 'BD',
+    'Lecture 6': 'BD',
+    'Lecture 5 & 6': 'BD'
+  },
+  Friday: {
+    'Lecture 1': 'SMS',
+    'Lecture 2': 'SMS',
+    'Lecture 1 & 2': 'SMS',
+    'Lecture 3': 'MS',
+    'Lecture 4': 'MS',
+    'Lecture 3 & 4': 'MS',
+    'Lecture 5': 'T&P',
+    'Lecture 6': 'T&P',
+    'Lecture 5 & 6': 'T&P'
+  }
+};
+
+function getFacultyContacts() {
+  try {
+    const saved = localStorage.getItem('faculty_whatsapp_contacts');
+    if (saved) return JSON.parse(saved);
+  } catch (e) {
+    console.error(e);
+  }
+  return DEFAULT_FACULTY_CONTACTS;
+}
+
+function saveFacultyContacts(list) {
+  localStorage.setItem('faculty_whatsapp_contacts', JSON.stringify(list));
+}
+
+function renderFacultyControls() {
+  const selectEl = document.getElementById('facultySelect');
+  const gridEl = document.getElementById('facultyContactsGrid');
+  const contacts = getFacultyContacts();
+
+  if (selectEl) {
+    const prevVal = selectEl.value;
+    selectEl.innerHTML =
+      '<option value="">Select Faculty (Auto)</option>' +
+      contacts
+        .map(
+          (f) =>
+            `<option value="${escapeHtml(f.code)}">${escapeHtml(f.label)}${f.phone ? ` (${escapeHtml(f.phone)})` : ''}</option>`
+        )
+        .join('');
+    if (prevVal && contacts.some((f) => f.code === prevVal)) {
+      selectEl.value = prevVal;
+    }
+  }
+
+  if (gridEl) {
+    gridEl.innerHTML = contacts
+      .map(
+        (f, idx) => `
+        <div class="faculty-item">
+          <span><strong>${escapeHtml(f.code)}</strong> <small style="color:#64748b;">${escapeHtml(f.label)}</small></span>
+          <input type="text" value="${escapeHtml(f.phone)}" placeholder="91..." data-idx="${idx}" class="faculty-phone-input">
+        </div>
+      `
+      )
+      .join('');
+
+    gridEl.querySelectorAll('.faculty-phone-input').forEach((inp) => {
+      inp.addEventListener('input', (e) => {
+        const i = Number(e.target.dataset.idx);
+        const updated = getFacultyContacts();
+        if (updated[i]) {
+          updated[i].phone = e.target.value.replace(/\D/g, '');
+          saveFacultyContacts(updated);
+          syncPhoneFromSelectedFaculty();
+        }
+      });
+    });
+  }
+}
+
+function syncPhoneFromSelectedFaculty() {
+  const selectEl = document.getElementById('facultySelect');
+  const phoneInput = document.getElementById('whatsappPhone');
+  if (!selectEl || !phoneInput) return;
+
+  const code = selectEl.value;
+  if (!code) return;
+  const contact = getFacultyContacts().find((f) => f.code === code);
+  if (contact) {
+    phoneInput.value = contact.phone || '';
+    localStorage.setItem('whatsapp_report_phone', phoneInput.value);
+  }
+}
+
+function autoSelectFacultyForContext() {
+  const selectEl = document.getElementById('facultySelect');
+  if (!selectEl) return;
+
+  const cls = document.getElementById('classSelect')?.value || '';
+  const checkedRadio = document.querySelector('input[name="lectures"]:checked');
+  const lec = checkedRadio ? checkedRadio.value : 'Lecture 1';
+  const dayName = getDayNameFromYMD(getLocalTodayYMD());
+
+  let code = (FACULTY_SCHEDULE_MAP[dayName] && FACULTY_SCHEDULE_MAP[dayName][lec]) || 'Counselor';
+  if (cls.includes('ADV. JAVA') && (code === 'BD' || code === 'PJT')) {
+    code = 'NC';
+  } else if (cls.includes('.NET') && code === 'NC') {
+    code = dayName === 'Wednesday' ? 'PJT' : 'BD';
+  }
+
+  selectEl.value = code;
+  syncPhoneFromSelectedFaculty();
+}
+
+function toggleFacultyPanel() {
+  const panel = document.getElementById('facultyManagerPanel');
+  if (!panel) return;
+  panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+}
+
 function getRecords() {
   try {
     const saved = localStorage.getItem('attendance_records');
@@ -193,7 +365,47 @@ document.addEventListener('DOMContentLoaded', () => {
   if (waPhoneInput) {
     waPhoneInput.value = localStorage.getItem('whatsapp_report_phone') || '';
     waPhoneInput.addEventListener('input', () => {
-      localStorage.setItem('whatsapp_report_phone', waPhoneInput.value.replace(/\D/g, ''));
+      const clean = waPhoneInput.value.replace(/\D/g, '');
+      localStorage.setItem('whatsapp_report_phone', clean);
+      const selectedCode = document.getElementById('facultySelect')?.value;
+      if (selectedCode) {
+        const list = getFacultyContacts();
+        const found = list.find((f) => f.code === selectedCode);
+        if (found) {
+          found.phone = clean;
+          saveFacultyContacts(list);
+        }
+      }
+    });
+  }
+
+  renderFacultyControls();
+  autoSelectFacultyForContext();
+
+  const facultySelect = document.getElementById('facultySelect');
+  if (facultySelect) {
+    facultySelect.addEventListener('change', syncPhoneFromSelectedFaculty);
+  }
+  if (classSelect) {
+    classSelect.addEventListener('change', autoSelectFacultyForContext);
+  }
+  document.querySelectorAll('input[name="lectures"]').forEach((radio) => {
+    radio.addEventListener('change', autoSelectFacultyForContext);
+  });
+
+  const addFacultyForm = document.getElementById('addFacultyForm');
+  if (addFacultyForm) {
+    addFacultyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = document.getElementById('newFacultyCode').value.trim();
+      const label = document.getElementById('newFacultyLabel').value.trim();
+      const phone = document.getElementById('newFacultyPhone').value.replace(/\D/g, '');
+      if (!code || !label) return;
+      const list = getFacultyContacts();
+      list.push({ code, label, phone });
+      saveFacultyContacts(list);
+      addFacultyForm.reset();
+      renderFacultyControls();
     });
   }
 
