@@ -506,9 +506,11 @@ function copyPortalWhatsApp() {
   navigator.clipboard
     .writeText(summaryText)
     .then(() => {
-      alert('Daily summary report copied to clipboard for WhatsApp!');
+      if (confirm('Daily summary report copied to clipboard! Open WhatsApp to send it now?')) {
+        window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank', 'noopener');
+      }
     })
-    .catch((err) => {
-      console.error('Failed to copy report: ', err);
+    .catch(() => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank', 'noopener');
     });
 }

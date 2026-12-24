@@ -189,6 +189,14 @@ document.addEventListener('DOMContentLoaded', () => {
     dateInput.value = getLocalTodayYMD();
   }
 
+  const waPhoneInput = document.getElementById('whatsappPhone');
+  if (waPhoneInput) {
+    waPhoneInput.value = localStorage.getItem('whatsapp_report_phone') || '';
+    waPhoneInput.addEventListener('input', () => {
+      localStorage.setItem('whatsapp_report_phone', waPhoneInput.value.replace(/\D/g, ''));
+    });
+  }
+
   const semesterTypeSelect = document.getElementById('semesterTypeSelect');
   const semesterSelect = document.getElementById('semesterSelect');
   const classSelect = document.getElementById('classSelect');
@@ -483,4 +491,17 @@ function copyReportText() {
     .writeText(reportText)
     .then(() => alert('Formatted absent report copied to clipboard successfully!'))
     .catch(() => alert('Failed to copy text.'));
+}
+
+function sendReportWhatsApp() {
+  const reportText = document.getElementById('reportContent').innerText;
+  if (!reportText || reportText.trim() === 'No absent records to format yet.') {
+    alert('There is no formatted report text to send.');
+    return;
+  }
+
+  const rawPhone = document.getElementById('whatsappPhone')?.value || '';
+  const cleanPhone = rawPhone.replace(/\D/g, '');
+  const baseUrl = cleanPhone ? `https://wa.me/${cleanPhone}` : 'https://wa.me/';
+  window.open(`${baseUrl}?text=${encodeURIComponent(reportText)}`, '_blank', 'noopener');
 }
