@@ -274,7 +274,9 @@ function renderAll() {
   const totalCountEl = document.getElementById('totalRecordsCount');
   const clearBtn = document.getElementById('clearAllBtn');
 
-  if (totalCountEl) totalCountEl.textContent = `Total Records: ${records.length}`;
+  const presentCount = records.filter((r) => r.status === 'Present').length;
+  const absentCount = records.filter((r) => r.status === 'Absent' || !r.status).length;
+  if (totalCountEl) totalCountEl.textContent = `Total Records: ${records.length} | Present: ${presentCount} | Absent: ${absentCount}`;
   if (clearBtn) clearBtn.style.display = records.length > 0 ? 'inline-block' : 'none';
 
   if (tbody) {
@@ -365,7 +367,8 @@ function renderAbsentReport(records) {
   sortedDates.forEach((date) => {
     const dayName = getDayNameFromYMD(date);
     const headerMap = DAILY_LECTURE_HEADERS[dayName] || DAILY_LECTURE_HEADERS.Monday;
-    output += `📅 Date: ${date} (${dayName})\n`;
+    const todayTotalAbsent = absents.filter((r) => r.date === date).length;
+    output += `📅 Date: ${date} (${dayName}) — Total Absent: ${todayTotalAbsent}\n`;
 
     standardLectures.forEach((lecKey) => {
       const lecTitle = headerMap[lecKey] || lecKey;
@@ -387,7 +390,7 @@ function renderAbsentReport(records) {
         .filter((r) => String(r.class).includes('IT'))
         .sort((a, b) => (parseInt(a.roll, 10) || 0) - (parseInt(b.roll, 10) || 0));
 
-      output += `  CE\n`;
+      output += `  CE (${ceRows.length} Absent)\n`;
       if (ceRows.length === 0) {
         output += `    (Empty - No absents)\n`;
       } else {
@@ -396,7 +399,7 @@ function renderAbsentReport(records) {
         });
       }
 
-      output += `  IT\n`;
+      output += `  IT (${itRows.length} Absent)\n`;
       if (itRows.length === 0) {
         output += `    (Empty - No absents)\n`;
       } else {
