@@ -450,8 +450,7 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         ceRows.forEach((s) => {
-          const tags = [getPdBatchLabel(s.class, s.roll), getElectiveLabel(s.class, s.roll)].filter(Boolean).join(' | ');
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${tags ? ` [${tags}]` : ''}\n`;
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
         });
       }
 
@@ -460,8 +459,7 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         itRows.forEach((s) => {
-          const tags = [getPdBatchLabel(s.class, s.roll), getElectiveLabel(s.class, s.roll)].filter(Boolean).join(' | ');
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${tags ? ` [${tags}]` : ''}\n`;
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
         });
       }
       output += '\n';
