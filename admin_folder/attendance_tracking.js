@@ -132,6 +132,17 @@ function getLocalTodayYMD() {
   return `${y}-${m}-${day}`;
 }
 
+function getPdBatchLabel(cls, roll) {
+  const r = parseInt(roll, 10);
+  if (cls === '6CE-B' && !Number.isNaN(r)) {
+    return r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
+  }
+  if (cls === '6IT-B') {
+    return 'PD Batch 2';
+  }
+  return '';
+}
+
 function getRecords() {
   try {
     const saved = localStorage.getItem('attendance_records');
@@ -192,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <option value="" disabled selected>Select Class</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
+      ${sem === '6' ? '<option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option><option value="PD Batch 2">PD Batch 2 (6CE-B: 36-50 &amp; 6IT-B: 1-17)</option>' : ''}
     `;
   }
 
@@ -235,22 +247,30 @@ document.addEventListener('DOMContentLoaded', () => {
       let addedCount = 0;
 
       rolls.forEach((roll) => {
-        const studentName = resolveStudentName(cls, roll);
+        let targetClass = cls;
+        if (cls === 'PD Batch 1') {
+          targetClass = '6CE-B';
+        } else if (cls === 'PD Batch 2') {
+          const rNum = parseInt(roll, 10);
+          targetClass = !Number.isNaN(rNum) && rNum >= 36 && rNum <= 50 ? '6CE-B' : '6IT-B';
+        }
+
+        const studentName = resolveStudentName(targetClass, roll);
 
         if (status === 'Present') {
           records = records.filter(
-            (r) => !(r.class === cls && r.lecture === lectureStr && r.roll === roll && r.status === 'Absent' && r.date === attDate)
+            (r) => !(r.class === targetClass && r.lecture === lectureStr && r.roll === roll && r.status === 'Absent' && r.date === attDate)
           );
         }
 
         const exists = records.some(
-          (r) => r.class === cls && r.lecture === lectureStr && r.roll === roll && r.status === status && r.date === attDate
+          (r) => r.class === targetClass && r.lecture === lectureStr && r.roll === roll && r.status === status && r.date === attDate
         );
 
         if (!exists) {
           records.unshift({
             id: Date.now() + Math.floor(Math.random() * 10000),
-            class: cls,
+            class: targetClass,
             status,
             date: attDate,
             lecture: lectureStr,
@@ -410,7 +430,8 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         ceRows.forEach((s) => {
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
+          const batchTag = getPdBatchLabel(s.class, s.roll);
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${batchTag ? ` [${batchTag}]` : ''}\n`;
         });
       }
 
@@ -419,7 +440,8 @@ function renderAbsentReport(records) {
         output += `    (Empty - No absents)\n`;
       } else {
         itRows.forEach((s) => {
-          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}\n`;
+          const batchTag = getPdBatchLabel(s.class, s.roll);
+          output += `    ${s.roll}: ${resolveStudentName(s.class, s.roll, s.name)}${batchTag ? ` [${batchTag}]` : ''}\n`;
         });
       }
       output += '\n';

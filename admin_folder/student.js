@@ -7,11 +7,19 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function getStudentBatch(cls, rollNo) {
+  const r = parseInt(rollNo, 10);
+  if (cls === '6CE-B' && !Number.isNaN(r)) return r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
+  if (cls === '6IT-B') return 'PD Batch 2';
+  return '-';
+}
+
 const SEM6_DEFAULT_ROWS = (window.SEM6_STUDENTS || []).map((st, idx) => ({
   id: 100 + idx + 1,
   roll_no: st.roll,
   name: st.name,
   class: st.class,
+  batch: st.batch || getStudentBatch(st.class, st.roll),
   attendance_pct: 90
 }));
 
@@ -126,6 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
   if (classSelect) classSelect.addEventListener('change', renderStudentsTable);
+  const batchSelect = document.getElementById('batchFilter');
+  if (batchSelect) batchSelect.addEventListener('change', renderStudentsTable);
   syncStudentSemOptions();
 
   // Add Student Form
@@ -166,10 +176,12 @@ function resetStudentFilters() {
   const semTypeSelect = document.getElementById('semTypeFilter');
   const semSelect = document.getElementById('semFilter');
   const classSelect = document.getElementById('classFilter');
+  const batchSelect = document.getElementById('batchFilter');
   if (searchInput) searchInput.value = '';
   if (semTypeSelect) semTypeSelect.value = 'All';
   if (semSelect) semSelect.value = 'All';
   if (classSelect) classSelect.value = 'All';
+  if (batchSelect) batchSelect.value = 'All';
   renderStudentsTable();
 }
 
@@ -186,23 +198,26 @@ function renderStudentsTable() {
   const semType = document.getElementById('semTypeFilter')?.value || 'All';
   const semVal = document.getElementById('semFilter')?.value || 'All';
   const selectedClass = document.getElementById('classFilter')?.value || 'All';
+  const selectedBatch = document.getElementById('batchFilter')?.value || 'All';
 
   const resetBtn = document.getElementById('resetFilterBtn');
   if (resetBtn) {
-    resetBtn.style.display = query || semType !== 'All' || semVal !== 'All' || selectedClass !== 'All' ? 'inline-block' : 'none';
+    resetBtn.style.display = query || semType !== 'All' || semVal !== 'All' || selectedClass !== 'All' || selectedBatch !== 'All' ? 'inline-block' : 'none';
   }
 
   const filtered = students.filter((st) => {
     const semMatch = st.class.match(/^([1-8])/);
     const stSem = semMatch ? Number(semMatch[1]) : 5;
+    const stBatch = st.batch || getStudentBatch(st.class, st.roll_no);
     const matchesSemType = semType === 'All' || (semType === 'Odd' ? stSem % 2 === 1 : stSem % 2 === 0);
     const matchesSem = semVal === 'All' || stSem === Number(semVal);
     const matchesClass = selectedClass === 'All' || st.class === selectedClass;
+    const matchesBatch = selectedBatch === 'All' || stBatch === selectedBatch;
     const matchesQuery =
       !query ||
       st.name.toLowerCase().includes(query) ||
       st.roll_no.toLowerCase().includes(query);
-    return matchesSemType && matchesSem && matchesClass && matchesQuery;
+    return matchesSemType && matchesSem && matchesClass && matchesBatch && matchesQuery;
   });
 
   // Update summary cards
@@ -241,7 +256,7 @@ function renderStudentsTable() {
           <td>${idx + 1}</td>
           <td><strong>${escapeHtml(st.roll_no)}</strong></td>
           <td>${escapeHtml(st.name)}</td>
-          <td><span class="class-badge">${escapeHtml(st.class)}</span></td>
+          <td><span class="class-badge">${escapeHtml(st.class)}</span>${getStudentBatch(st.class, st.roll_no) !== '-' ? ` <span class="class-badge" style="background:#ede9fe;color:#5b21b6;">${escapeHtml(getStudentBatch(st.class, st.roll_no))}</span>` : ''}</td>
           <td>
             <div class="pct-bar-wrap">
               <div class="pct-bar-fill" style="width: ${pct}%; background: ${color};"></div>

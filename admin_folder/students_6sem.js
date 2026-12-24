@@ -70,3 +70,12 @@ window.SEM6_STUDENTS = [
   { roll: '49', enrollment: '25SOECE13079', class: '6CE-B', name: 'VAJA VIRAJ ALPESHBHAI' },
   { roll: '50', enrollment: '25SOECE13082', class: '6CE-B', name: 'MALAVIYA PRIYANK ASHVINBHAI' }
 ];
+
+window.SEM6_STUDENTS.forEach((st) => {
+  const r = parseInt(st.roll, 10);
+  if (st.class === '6CE-B') {
+    st.batch = r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
+  } else if (st.class === '6IT-B') {
+    st.batch = 'PD Batch 2';
+  }
+});
