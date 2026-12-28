@@ -1,6 +1,5 @@
 const EXPECTED_USER_ID = 'cr_aryan_2026';
 const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
-const RECOVERY_KEY_HASH = '4962e532b87eaa68394735dcc9398ab247e6fe7dc8c36c91569965ff96547491';
 
 let activeResetOtp = null;
 let activeResetExpiry = 0;
@@ -128,16 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 1: Verify User ID + Recovery Key
+  // Step 1: Verify User ID
   if (step1Form) {
-    step1Form.addEventListener('submit', async (e) => {
+    step1Form.addEventListener('submit', (e) => {
       e.preventDefault();
       clearAlerts();
       const uid = document.getElementById('resetUserId').value.trim();
-      const rk = document.getElementById('recoveryKey').value.trim();
-      const rkHash = await sha256Hex(rk);
 
-      if (uid === EXPECTED_USER_ID && rkHash === RECOVERY_KEY_HASH) {
+      if (uid === EXPECTED_USER_ID) {
         activeResetOtp = generateSixDigitOtp();
         activeResetExpiry = Date.now() + 5 * 60 * 1000;
         const otpNotice = document.getElementById('otpNotice');
@@ -146,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         setPipelineStep(2);
       } else {
-        showError('Invalid User ID or Recovery Key.');
+        showError('Invalid User ID.');
       }
     });
   }
