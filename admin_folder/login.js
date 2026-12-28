@@ -1,5 +1,6 @@
 const EXPECTED_USER_ID = 'aryan_0109';
 const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
+const EXPECTED_EMAIL_HASH = '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e8ebe57888c1a6';
 
 let activeResetOtp = null;
 let activeResetExpiry = 0;
@@ -127,23 +128,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 1: Verify User ID
+  // Step 1: Verify Email ID
   if (step1Form) {
-    step1Form.addEventListener('submit', (e) => {
+    step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlerts();
-      const uid = document.getElementById('resetUserId').value.trim();
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      const emailHash = await sha256Hex(email);
 
-      if (uid === EXPECTED_USER_ID) {
+      if (emailHash === EXPECTED_EMAIL_HASH) {
         activeResetOtp = generateSixDigitOtp();
         activeResetExpiry = Date.now() + 5 * 60 * 1000;
         const otpNotice = document.getElementById('otpNotice');
+
+        // Try backend mailer if running on PHP server; otherwise show OTP directly on static site
+        let sentViaMail = false;
+        try {
+          const res = await fetch('mailer/send_otp.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp: activeResetOtp })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success) sentViaMail = true;
+          }
+        } catch (err) {
+          sentViaMail = false;
+        }
+
         if (otpNotice) {
-          otpNotice.textContent = `Verification Code (valid 5 mins): ${activeResetOtp}`;
+          otpNotice.textContent = sentViaMail
+            ? `6-digit OTP sent to ${email} (valid 5 mins).`
+            : `Verification Code (valid 5 mins): ${activeResetOtp}`;
         }
         setPipelineStep(2);
       } else {
-        showError('Invalid User ID.');
+        showError('Invalid Email ID.');
       }
     });
   }

@@ -71,21 +71,21 @@
       <!-- FORGOT PASSWORD PIPELINE -->
       <div id="forgotPipeline" class="forgot-pipeline" style="display: none;">
         <div class="pipeline-steps">
-          <span class="step-pill active" id="stepPill1">1. Verify ID</span>
+          <span class="step-pill active" id="stepPill1">1. Verify Email</span>
           <span class="step-pill" id="stepPill2">2. OTP</span>
           <span class="step-pill" id="stepPill3">3. New Password</span>
         </div>
 
-        <!-- Step 1: Verify User ID -->
+        <!-- Step 1: Verify Email ID -->
         <form id="forgotStep1Form" class="login-form">
           <div class="form-group">
-            <label for="resetUserId">User ID</label>
+            <label for="resetEmail">Email ID</label>
             <div class="input-wrap">
-              <i data-lucide="user" class="input-icon"></i>
-              <input type="text" id="resetUserId" placeholder="Enter your User ID" required>
+              <i data-lucide="mail" class="input-icon"></i>
+              <input type="email" id="resetEmail" placeholder="Enter your Email ID" required autocomplete="email">
             </div>
           </div>
-          <button type="submit" class="btn-login">Generate OTP</button>
+          <button type="submit" class="btn-login">Send OTP</button>
         </form>
 
         <!-- Step 2: Enter 6-Digit OTP -->
@@ -125,6 +125,6 @@
     </section>
   </main>
 
-  <script src="admin_folder/login.js?v=4"></script>
+  <script src="admin_folder/login.js?v=5"></script>
 </body>
 </html>
