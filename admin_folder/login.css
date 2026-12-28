@@ -101,6 +101,69 @@ body {
   margin-bottom: 16px;
 }
 
+.login-success {
+  display: none;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.link-btn:hover {
+  text-decoration: underline;
+}
+
+.pipeline-steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.step-pill {
+  flex: 1;
+  text-align: center;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: var(--text-muted);
+}
+
+.step-pill.active {
+  background: #e0e7ff;
+  color: var(--primary);
+}
+
+.step-pill.done {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.otp-notice {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .login-form {
   display: flex;
   flex-direction: column;

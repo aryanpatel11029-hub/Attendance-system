@@ -1,5 +1,13 @@
 const EXPECTED_USER_ID = 'cr_aryan_2026';
-const EXPECTED_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
+const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
+const RECOVERY_KEY_HASH = '4962e532b87eaa68394735dcc9398ab247e6fe7dc8c36c91569965ff96547491';
+
+let activeResetOtp = null;
+let activeResetExpiry = 0;
+
+function getExpectedPasswordHash() {
+  return localStorage.getItem('portal_pw_hash_override') || DEFAULT_PW_HASH;
+}
 
 async function sha256Hex(text) {
   const data = new TextEncoder().encode(text);
@@ -9,12 +17,17 @@ async function sha256Hex(text) {
     .join('');
 }
 
+function generateSixDigitOtp() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') {
     lucide.createIcons();
   }
 
-  // If already logged in, go to Dashboard
   if (sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user')) {
     window.location.replace('index.html');
     return;
@@ -24,25 +37,83 @@ document.addEventListener('DOMContentLoaded', () => {
   const passwordInput = document.getElementById('password');
   if (togglePwBtn && passwordInput) {
     togglePwBtn.addEventListener('click', () => {
-      const isPassword = passwordInput.type === 'password';
-      passwordInput.type = isPassword ? 'text' : 'password';
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
     });
   }
 
   const loginForm = document.getElementById('loginForm');
+  const forgotPipeline = document.getElementById('forgotPipeline');
   const errorEl = document.getElementById('loginError');
+  const successEl = document.getElementById('loginSuccess');
 
+  const step1Form = document.getElementById('forgotStep1Form');
+  const step2Form = document.getElementById('forgotStep2Form');
+  const step3Form = document.getElementById('forgotStep3Form');
+  const pill1 = document.getElementById('stepPill1');
+  const pill2 = document.getElementById('stepPill2');
+  const pill3 = document.getElementById('stepPill3');
+
+  function showError(msg) {
+    if (successEl) successEl.style.display = 'none';
+    if (errorEl) {
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+    }
+  }
+
+  function showSuccess(msg) {
+    if (errorEl) errorEl.style.display = 'none';
+    if (successEl) {
+      successEl.textContent = msg;
+      successEl.style.display = 'block';
+    }
+  }
+
+  function clearAlerts() {
+    if (errorEl) errorEl.style.display = 'none';
+    if (successEl) successEl.style.display = 'none';
+  }
+
+  function setPipelineStep(step) {
+    step1Form.style.display = step === 1 ? 'flex' : 'none';
+    step2Form.style.display = step === 2 ? 'flex' : 'none';
+    step3Form.style.display = step === 3 ? 'flex' : 'none';
+    pill1.className = `step-pill ${step === 1 ? 'active' : 'done'}`;
+    pill2.className = `step-pill ${step === 2 ? 'active' : step > 2 ? 'done' : ''}`;
+    pill3.className = `step-pill ${step === 3 ? 'active' : ''}`;
+  }
+
+  const forgotBtn = document.getElementById('forgotPwBtn');
+  if (forgotBtn) {
+    forgotBtn.addEventListener('click', () => {
+      clearAlerts();
+      loginForm.style.display = 'none';
+      forgotPipeline.style.display = 'block';
+      setPipelineStep(1);
+    });
+  }
+
+  const backBtn = document.getElementById('backToLoginBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      clearAlerts();
+      forgotPipeline.style.display = 'none';
+      loginForm.style.display = 'flex';
+    });
+  }
+
+  // Sign In submit
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (errorEl) errorEl.style.display = 'none';
+      clearAlerts();
 
       const userId = document.getElementById('userId').value.trim();
       const password = passwordInput.value;
       const remember = document.getElementById('rememberMe')?.checked;
 
       const enteredHash = await sha256Hex(password);
-      if (userId === EXPECTED_USER_ID && enteredHash === EXPECTED_PW_HASH) {
+      if (userId === EXPECTED_USER_ID && enteredHash === getExpectedPasswordHash()) {
         const sessionPayload = JSON.stringify({ user: userId, loggedInAt: Date.now() });
         sessionStorage.setItem('portal_auth_user', sessionPayload);
         if (remember) {
@@ -52,11 +123,82 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         window.location.replace('index.html');
       } else {
-        if (errorEl) {
-          errorEl.textContent = 'Invalid User ID or Password. Please try again.';
-          errorEl.style.display = 'block';
-        }
+        showError('Invalid User ID or Password. Please try again.');
       }
+    });
+  }
+
+  // Step 1: Verify User ID + Recovery Key
+  if (step1Form) {
+    step1Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const uid = document.getElementById('resetUserId').value.trim();
+      const rk = document.getElementById('recoveryKey').value.trim();
+      const rkHash = await sha256Hex(rk);
+
+      if (uid === EXPECTED_USER_ID && rkHash === RECOVERY_KEY_HASH) {
+        activeResetOtp = generateSixDigitOtp();
+        activeResetExpiry = Date.now() + 5 * 60 * 1000;
+        const otpNotice = document.getElementById('otpNotice');
+        if (otpNotice) {
+          otpNotice.textContent = `Verification Code (valid 5 mins): ${activeResetOtp}`;
+        }
+        setPipelineStep(2);
+      } else {
+        showError('Invalid User ID or Recovery Key.');
+      }
+    });
+  }
+
+  // Step 2: Verify 6-digit OTP
+  if (step2Form) {
+    step2Form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const enteredOtp = document.getElementById('otpInput').value.trim();
+      if (!activeResetOtp || Date.now() > activeResetExpiry) {
+        showError('Verification code expired. Please restart password reset.');
+        setPipelineStep(1);
+        return;
+      }
+      if (enteredOtp === activeResetOtp) {
+        activeResetOtp = null;
+        setPipelineStep(3);
+      } else {
+        showError('Incorrect 6-digit verification code.');
+      }
+    });
+  }
+
+  // Step 3: Save New Password (hashed with SHA-256)
+  if (step3Form) {
+    step3Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAlerts();
+      const newPw = document.getElementById('newPassword').value;
+      const confirmPw = document.getElementById('confirmPassword').value;
+
+      if (newPw.length < 8) {
+        showError('Password must be at least 8 characters long.');
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showError('Passwords do not match.');
+        return;
+      }
+
+      const newHash = await sha256Hex(newPw);
+      localStorage.setItem('portal_pw_hash_override', newHash);
+      sessionStorage.removeItem('portal_auth_user');
+      localStorage.removeItem('portal_auth_user');
+
+      step1Form.reset();
+      step2Form.reset();
+      step3Form.reset();
+      forgotPipeline.style.display = 'none';
+      loginForm.style.display = 'flex';
+      showSuccess('Password updated successfully! Sign in with your new password.');
     });
   }
 });
