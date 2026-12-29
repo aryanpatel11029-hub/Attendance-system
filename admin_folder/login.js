@@ -1,6 +1,13 @@
 const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
 const EXPECTED_EMAIL_HASH = '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e8ebe57888c1a6';
 
+// Optional: Configure EmailJS (free at emailjs.com) to send real OTP emails from GitHub Pages
+const EMAILJS_CONFIG = {
+  serviceId: '',
+  templateId: '',
+  publicKey: ''
+};
+
 let activeResetOtp = null;
 let activeResetExpiry = 0;
 
@@ -140,20 +147,44 @@ document.addEventListener('DOMContentLoaded', () => {
         activeResetExpiry = Date.now() + 5 * 60 * 1000;
         const otpNotice = document.getElementById('otpNotice');
 
-        // Try backend mailer if running on PHP server; otherwise show OTP directly on static site
+        // 1) Try EmailJS (for static GitHub Pages) if configured
         let sentViaMail = false;
-        try {
-          const res = await fetch('mailer/send_otp.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, otp: activeResetOtp })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success) sentViaMail = true;
+        if (EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
+          try {
+            const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                service_id: EMAILJS_CONFIG.serviceId,
+                template_id: EMAILJS_CONFIG.templateId,
+                user_id: EMAILJS_CONFIG.publicKey,
+                template_params: {
+                  to_email: email,
+                  otp_code: activeResetOtp
+                }
+              })
+            });
+            if (ejRes.ok) sentViaMail = true;
+          } catch (err) {
+            sentViaMail = false;
           }
-        } catch (err) {
-          sentViaMail = false;
+        }
+
+        // 2) Otherwise try backend PHP mailer (Laragon / PHP server)
+        if (!sentViaMail) {
+          try {
+            const res = await fetch('mailer/send_otp.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, otp: activeResetOtp })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && data.success) sentViaMail = true;
+            }
+          } catch (err) {
+            sentViaMail = false;
+          }
         }
 
         if (otpNotice) {
