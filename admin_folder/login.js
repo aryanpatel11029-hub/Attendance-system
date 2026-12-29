@@ -1,4 +1,3 @@
-const EXPECTED_USER_ID = 'aryan_0109';
 const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
 const EXPECTED_EMAIL_HASH = '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e8ebe57888c1a6';
 
@@ -108,13 +107,13 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       clearAlerts();
 
-      const userId = document.getElementById('userId').value.trim();
+      const email = document.getElementById('userEmail').value.trim().toLowerCase();
       const password = passwordInput.value;
       const remember = document.getElementById('rememberMe')?.checked;
 
-      const enteredHash = await sha256Hex(password);
-      if (userId === EXPECTED_USER_ID && enteredHash === getExpectedPasswordHash()) {
-        const sessionPayload = JSON.stringify({ user: userId, loggedInAt: Date.now() });
+      const [emailHash, enteredHash] = await Promise.all([sha256Hex(email), sha256Hex(password)]);
+      if (emailHash === EXPECTED_EMAIL_HASH && enteredHash === getExpectedPasswordHash()) {
+        const sessionPayload = JSON.stringify({ user: email, loggedInAt: Date.now() });
         sessionStorage.setItem('portal_auth_user', sessionPayload);
         if (remember) {
           localStorage.setItem('portal_auth_user', sessionPayload);
@@ -123,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         window.location.replace('index.html');
       } else {
-        showError('Invalid User ID or Password. Please try again.');
+        showError('Invalid Email ID or Password. Please try again.');
       }
     });
   }
