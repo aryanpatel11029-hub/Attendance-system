@@ -180,23 +180,6 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        // 2) Otherwise try backend PHP mailer (Laragon / PHP server)
-        if (!sentViaMail) {
-          try {
-            const res = await fetch('mailer/send_otp.php', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email, otp: activeResetOtp })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              if (data && data.success) sentViaMail = true;
-            }
-          } catch (err) {
-            sentViaMail = false;
-          }
-        }
-
         if (sentViaMail) {
           if (otpNotice) {
             otpNotice.textContent = `6-digit OTP sent to ${email}. Check your inbox (valid for 5 mins).`;
@@ -205,10 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           activeResetOtp = null;
           activeResetExpiry = 0;
-          showError(
-            mailErrorDetail ||
-              'Could not send OTP email. Run on a PHP server with mailer/send_otp.php (.env) or configure EmailJS.'
-          );
+          showError(mailErrorDetail || 'Could not send OTP email via EmailJS.');
         }
       } else {
         showError('Invalid Email ID.');
