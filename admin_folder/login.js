@@ -8,6 +8,11 @@ const PORTAL_USERS = [
     emailHash: 'f7dbdc61b6b45da6bd6c824dfbcb02a02254abc43db2cf4ebd48ce13e9915c0b',
     defaultPwHash: '49933fa35487ac3ec94f977e0d1ae65ffcd2fb0d6ce25e82e63d0609f47a578d',
     divisionScope: '6A'
+  },
+  {
+    emailHash: '9fa6247eea61a12bbb0190b00285f263800620fa063d90da359ece49cc211d0f',
+    defaultPwHash: '427b7861738843ee29a241f286bf19d6cc880a0e4afb6afc0100a37bfea8e877',
+    divisionScope: 'B'
   }
 ];
 
