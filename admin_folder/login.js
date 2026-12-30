@@ -1,7 +1,16 @@
-const DEFAULT_PW_HASH = '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512';
-const EXPECTED_EMAIL_HASH = '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e8ebe57888c1a6';
+const PORTAL_USERS = [
+  {
+    emailHash: '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e8ebe57888c1a6',
+    defaultPwHash: '5b19619429901b2ef58308f596c54de98c2c16cb21335c7ea57cc97a5cf18512',
+    divisionScope: 'B'
+  },
+  {
+    emailHash: 'f7dbdc61b6b45da6bd6c824dfbcb02a02254abc43db2cf4ebd48ce13e9915c0b',
+    defaultPwHash: '49933fa35487ac3ec94f977e0d1ae65ffcd2fb0d6ce25e82e63d0609f47a578d',
+    divisionScope: '6A'
+  }
+];
 
-// Optional: Configure EmailJS (free at emailjs.com) to send real OTP emails from GitHub Pages
 const EMAILJS_CONFIG = {
   serviceId: 'service_aqj082y',
   templateId: 'template_01xo3cc',
@@ -10,9 +19,14 @@ const EMAILJS_CONFIG = {
 
 let activeResetOtp = null;
 let activeResetExpiry = 0;
+let activeResetEmailHash = null;
 
-function getExpectedPasswordHash() {
-  return localStorage.getItem('portal_pw_hash_override') || DEFAULT_PW_HASH;
+function getExpectedPasswordHash(userObj) {
+  return (
+    localStorage.getItem(`portal_pw_hash_${userObj.emailHash}`) ||
+    (userObj.divisionScope === 'B' ? localStorage.getItem('portal_pw_hash_override') : null) ||
+    userObj.defaultPwHash
+  );
 }
 
 async function sha256Hex(text) {
@@ -119,8 +133,14 @@ document.addEventListener('DOMContentLoaded', () => {
       const remember = document.getElementById('rememberMe')?.checked;
 
       const [emailHash, enteredHash] = await Promise.all([sha256Hex(email), sha256Hex(password)]);
-      if (emailHash === EXPECTED_EMAIL_HASH && enteredHash === getExpectedPasswordHash()) {
-        const sessionPayload = JSON.stringify({ user: email, loggedInAt: Date.now() });
+      const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
+
+      if (matchedUser && enteredHash === getExpectedPasswordHash(matchedUser)) {
+        const sessionPayload = JSON.stringify({
+          user: email,
+          divisionScope: matchedUser.divisionScope,
+          loggedInAt: Date.now()
+        });
         sessionStorage.setItem('portal_auth_user', sessionPayload);
         if (remember) {
           localStorage.setItem('portal_auth_user', sessionPayload);
@@ -134,20 +154,21 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 1: Verify Email ID
+  // Step 1: Verify Email ID & Send OTP
   if (step1Form) {
     step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlerts();
       const email = document.getElementById('resetEmail').value.trim().toLowerCase();
       const emailHash = await sha256Hex(email);
+      const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 
-      if (emailHash === EXPECTED_EMAIL_HASH) {
+      if (matchedUser) {
         activeResetOtp = generateSixDigitOtp();
         activeResetExpiry = Date.now() + 5 * 60 * 1000;
+        activeResetEmailHash = emailHash;
         const otpNotice = document.getElementById('otpNotice');
 
-        // 1) Try EmailJS (for static GitHub Pages) if configured
         let sentViaMail = false;
         let mailErrorDetail = '';
         if (EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
@@ -188,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           activeResetOtp = null;
           activeResetExpiry = 0;
+          activeResetEmailHash = null;
           showError(mailErrorDetail || 'Could not send OTP email via EmailJS.');
         }
       } else {
@@ -216,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 3: Save New Password (hashed with SHA-256)
+  // Step 3: Save New Password
   if (step3Form) {
     step3Form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -234,7 +256,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const newHash = await sha256Hex(newPw);
-      localStorage.setItem('portal_pw_hash_override', newHash);
+      if (activeResetEmailHash) {
+        localStorage.setItem(`portal_pw_hash_${activeResetEmailHash}`, newHash);
+      }
+      activeResetEmailHash = null;
       sessionStorage.removeItem('portal_auth_user');
       localStorage.removeItem('portal_auth_user');
 

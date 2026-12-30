@@ -2,11 +2,25 @@
   const isInAdminFolder = window.location.pathname.includes('/admin_folder/');
   const loginPath = isInAdminFolder ? '../login.html' : 'login.html';
 
-  const authSession = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
-  if (!authSession) {
+  const authRaw = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
+  if (!authRaw) {
     window.location.replace(loginPath);
     return;
   }
+
+  let authData = {};
+  try {
+    authData = JSON.parse(authRaw) || {};
+  } catch (e) {
+    authData = {};
+  }
+
+  window.getPortalDivisionScope = function () {
+    if (authData.divisionScope === '6A' || String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com') {
+      return '6A';
+    }
+    return 'B';
+  };
 
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.logout-link').forEach((btn) => {

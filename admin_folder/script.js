@@ -147,6 +147,8 @@ function getLocalTodayYMD() {
 }
 
 function getDynamicDashboardData() {
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+
   let students = [];
   try {
     const savedStudents = localStorage.getItem('portal_students_v2');
@@ -158,6 +160,9 @@ function getDynamicDashboardData() {
   } catch (e) {
     students = Array.isArray(window.SEM6_STUDENTS) ? window.SEM6_STUDENTS : [];
   }
+  students = students.filter((st) =>
+    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
+  );
 
   let records = [];
   try {
@@ -165,6 +170,9 @@ function getDynamicDashboardData() {
   } catch (e) {
     records = [];
   }
+  records = records.filter((r) =>
+    divScope === '6A' ? r.class === '6CE-A' || r.class === '6IT-A' : !String(r.class).endsWith('-A')
+  );
 
   const todayYMD = getLocalTodayYMD();
   const todayRecords = records.filter((r) => r.date === todayYMD);
@@ -324,6 +332,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncDashSemOptions() {
     if (!dashSemType || !dashSem) return;
+    const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+    if (divScope === '6A') {
+      dashSemType.innerHTML = '<option value="Even" selected>Even Sem (Sem 6)</option>';
+      dashSemType.value = 'Even';
+      dashSem.innerHTML = '<option value="6" selected>Sem 6 (Div-A)</option>';
+      dashSem.value = '6';
+      return;
+    }
     const type = dashSemType.value;
     const sems = type === 'Odd' ? [1, 3, 5, 7] : type === 'Even' ? [2, 4, 6, 8] : [1, 2, 3, 4, 5, 6, 7, 8];
     dashSem.innerHTML =
@@ -378,6 +394,7 @@ function renderTodaySchedule() {
           ? [2, 4, 6, 8]
           : [1, 2, 3, 4, 5, 6, 7, 8];
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const rows = [];
   sems.forEach((sem) => {
     if (sem === 6) {
@@ -387,12 +404,12 @@ function renderTodaySchedule() {
         rows.push({
           slot: s.slot,
           subject: s.subject,
-          room: s.room,
+          room: divScope === '6A' ? s.room.replace('6CE/IT-B', '6CE/IT-A') : s.room,
           type: s.type,
           ...statusInfo
         });
       });
-    } else {
+    } else if (divScope !== '6A') {
       (DASH_TIMETABLES.CE[dayName] || []).forEach((s) => {
         const statusInfo = getSlotStatus(s.slot, nowMinutes);
         rows.push({

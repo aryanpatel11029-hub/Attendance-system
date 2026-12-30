@@ -272,8 +272,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterSem = document.getElementById('filterSem');
   const filterClass = document.getElementById('filterClass');
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+
   function syncAdminSemesters() {
     if (!filterSemType || !filterSem) return;
+    if (divScope === '6A') {
+      filterSemType.innerHTML = '<option value="Even Semester" selected>Even Semester</option>';
+      filterSemType.value = 'Even Semester';
+      filterSem.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
+      filterSem.value = '6';
+      syncAdminClasses();
+      return;
+    }
     const isOdd = filterSemType.value === 'Odd Semester';
     const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
     const tag = isOdd ? 'Odd' : 'Even';
@@ -286,11 +296,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncAdminClasses() {
     if (!filterSem || !filterClass) return;
+    if (divScope === '6A') {
+      filterClass.innerHTML = `
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+      `;
+      filterClass.value = '6CE-A';
+      syncAdminSubjectsAndSlots();
+      return;
+    }
     const sem = filterSem.value || '5';
     filterClass.innerHTML = `
-      <option value="${sem}CE-A">${sem}CE-A</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
-      <option value="${sem}IT-A">${sem}IT-A</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
     `;
     filterClass.value = `${sem}CE-B`;

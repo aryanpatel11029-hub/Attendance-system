@@ -170,8 +170,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const semesterEl = document.getElementById('semester');
   const classNameEl = document.getElementById('className');
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+
   function syncSemesterOptions() {
     if (!semesterTypeEl || !semesterEl) return;
+    if (divScope === '6A') {
+      semesterTypeEl.innerHTML = '<option value="Even Semester" selected>Even Semester (Sem 6)</option>';
+      semesterTypeEl.value = 'Even Semester';
+      semesterEl.innerHTML = '<option value="6" selected>Semester 6 (Even)</option>';
+      semesterEl.value = '6';
+      syncClassOptions();
+      return;
+    }
     const isOdd = semesterTypeEl.value === 'Odd Semester';
     const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
     const label = isOdd ? 'Odd' : 'Even';
@@ -184,11 +194,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncClassOptions() {
     if (!semesterEl || !classNameEl) return;
+    if (divScope === '6A') {
+      classNameEl.innerHTML = `
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+      `;
+      return;
+    }
     const semNum = semesterEl.value || '5';
     classNameEl.innerHTML = `
-      <option value="${semNum}CE-A">${semNum}CE-A</option>
       <option value="${semNum}CE-B" selected>${semNum}CE-B</option>
-      <option value="${semNum}IT-A">${semNum}IT-A</option>
       <option value="${semNum}IT-B">${semNum}IT-B</option>
     `;
   }

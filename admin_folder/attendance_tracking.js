@@ -413,8 +413,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+
   function syncTrackerSemesters() {
     if (!semesterTypeSelect || !semesterSelect) return;
+    if (divScope === '6A') {
+      semesterTypeSelect.innerHTML = '<option value="Even Semester" selected>Even Semester (Sem 6)</option>';
+      semesterTypeSelect.value = 'Even Semester';
+      semesterSelect.innerHTML = '<option value="6" selected>Semester 6 (Even)</option>';
+      semesterSelect.value = '6';
+      syncTrackerClasses();
+      return;
+    }
     const isOdd = semesterTypeSelect.value === 'Odd Semester';
     const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
     const tag = isOdd ? 'Odd' : 'Even';
@@ -427,12 +437,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncTrackerClasses() {
     if (!semesterSelect || !classSelect) return;
+    if (divScope === '6A') {
+      classSelect.innerHTML = `
+        <option value="" disabled selected>Select Class</option>
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+      `;
+      return;
+    }
     const sem = semesterSelect.value || '5';
     classSelect.innerHTML = `
       <option value="" disabled selected>Select Class</option>
-      <option value="${sem}CE-A">${sem}CE-A</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
-      <option value="${sem}IT-A">${sem}IT-A</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
       ${sem === '6' ? `
         <option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option>
@@ -542,8 +558,16 @@ function clearAllRecords() {
   renderAll();
 }
 
+function filterRecordsByScope(list) {
+  const scope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  if (scope === '6A') {
+    return list.filter((r) => r.class === '6CE-A' || r.class === '6IT-A');
+  }
+  return list.filter((r) => !String(r.class).endsWith('-A'));
+}
+
 function renderAll() {
-  const records = getRecords();
+  const records = filterRecordsByScope(getRecords());
   const tbody = document.getElementById('recordsTableBody');
   const totalCountEl = document.getElementById('totalRecordsCount');
   const clearBtn = document.getElementById('clearAllBtn');

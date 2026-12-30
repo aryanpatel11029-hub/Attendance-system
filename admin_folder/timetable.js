@@ -146,8 +146,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const semesterSelect = document.getElementById('semesterSelect');
   const classSelect = document.getElementById('classSelect');
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+
   function populateSemesters(isOdd, preferredSem) {
     if (!semesterSelect) return;
+    if (divScope === '6A') {
+      if (semesterTypeSelect) {
+        semesterTypeSelect.innerHTML = '<option value="Even Semester" selected>Even Semester</option>';
+        semesterTypeSelect.value = 'Even Semester';
+      }
+      semesterSelect.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
+      semesterSelect.value = '6';
+      populateClasses('6CE-A');
+      return;
+    }
     const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
     const tag = isOdd ? 'Odd' : 'Even';
     semesterSelect.innerHTML = sems
@@ -159,22 +171,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function populateClasses(preferredClass) {
     if (!semesterSelect || !classSelect) return;
+    if (divScope === '6A') {
+      classSelect.innerHTML = `
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+      `;
+      classSelect.value = preferredClass === '6IT-A' ? '6IT-A' : '6CE-A';
+      return;
+    }
     const semNum = semesterSelect.value || '5';
-    const ceA = `${semNum}CE-A`;
     const ceB = `${semNum}CE-B`;
-    const itA = `${semNum}IT-A`;
     const itB = `${semNum}IT-B`;
     classSelect.innerHTML = `
-      <option value="${ceA}">${ceA}</option>
       <option value="${ceB}">${ceB}</option>
-      <option value="${itA}">${itA}</option>
       <option value="${itB}">${itB}</option>
     `;
-    if ([ceA, ceB, itA, itB].includes(preferredClass)) {
-      classSelect.value = preferredClass;
-    } else {
-      classSelect.value = ceB;
-    }
+    classSelect.value = preferredClass === itB ? itB : ceB;
   }
 
   const params = new URLSearchParams(window.location.search);

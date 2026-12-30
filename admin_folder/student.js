@@ -111,8 +111,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const semSelect = document.getElementById('semFilter');
   const classSelect = document.getElementById('classFilter');
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  const modalClassEl = document.getElementById('modalClass');
+  if (modalClassEl) {
+    if (divScope === '6A') {
+      modalClassEl.innerHTML = `
+        <option value="6CE-A">6CE-A (Sem 6 - Even)</option>
+        <option value="6IT-A">6IT-A (Sem 6 - Even)</option>
+      `;
+    } else {
+      const semsAll = [1, 3, 5, 7, 2, 4, 6, 8];
+      modalClassEl.innerHTML =
+        '<optgroup label="Odd Semesters (1, 3, 5, 7)">' +
+        [1, 3, 5, 7].map((s) => `<option value="${s}CE-B">${s}CE-B (Sem ${s} - Odd)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Odd)</option>`).join('') +
+        '</optgroup><optgroup label="Even Semesters (2, 4, 6, 8)">' +
+        [2, 4, 6, 8].map((s) => `<option value="${s}CE-B"${s === 6 ? ' selected' : ''}>${s}CE-B (Sem ${s} - Even)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Even)</option>`).join('') +
+        '</optgroup>';
+    }
+  }
+
   function syncStudentSemOptions() {
     if (!semTypeSelect || !semSelect) return;
+    if (divScope === '6A') {
+      semTypeSelect.innerHTML = '<option value="Even" selected>Even Sem (Sem 6)</option>';
+      semTypeSelect.value = 'Even';
+      semSelect.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
+      semSelect.value = '6';
+      syncStudentClassOptions();
+      return;
+    }
     const type = semTypeSelect.value;
     const sems = type === 'Odd' ? [1, 3, 5, 7] : type === 'Even' ? [2, 4, 6, 8] : [1, 2, 3, 4, 5, 6, 7, 8];
     semSelect.innerHTML =
@@ -123,6 +150,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncStudentClassOptions() {
     if (!semSelect || !classSelect) return;
+    if (divScope === '6A') {
+      classSelect.innerHTML = '<option value="All">All Classes (6 Div-A)</option><option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option>';
+      return;
+    }
     const semVal = semSelect.value;
     const type = semTypeSelect ? semTypeSelect.value : 'All';
     const sems =
@@ -139,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
       sems
         .map(
           (s) =>
-            `<option value="${s}CE-A">${s}CE-A</option><option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-A">${s}IT-A</option><option value="${s}IT-B">${s}IT-B</option>`
+            `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`
         )
         .join('');
   }
@@ -172,7 +203,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('modalName').value.trim();
       if (!cls || !roll || !name) return;
 
-      const students = getStudents();
+      const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  const students = getStudents().filter((st) =>
+    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
+  );
       const existing = students.find((s) => s.class === cls && s.roll_no === roll);
       if (existing) {
         existing.name = name;
@@ -217,7 +251,10 @@ function deleteStudent(id, name) {
 }
 
 function renderStudentsTable() {
-  const students = getStudents();
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  const students = getStudents().filter((st) =>
+    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
+  );
   const query = (document.getElementById('studentSearch')?.value || '').toLowerCase();
   const semType = document.getElementById('semTypeFilter')?.value || 'All';
   const semVal = document.getElementById('semFilter')?.value || 'All';
