@@ -1,6 +1,8 @@
 (function () {
-  const isInAdminFolder = window.location.pathname.includes('/admin_folder/');
-  const loginPath = isInAdminFolder ? '../login.html' : 'login.html';
+  const isInSubFolder =
+    window.location.pathname.includes('/admin_folder/') ||
+    window.location.pathname.includes('/user_folder/');
+  const loginPath = isInSubFolder ? '../login.html' : 'login.html';
 
   const authRaw = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
   if (!authRaw) {
