@@ -12,7 +12,7 @@ const PORTAL_USERS = [
 ];
 
 const EMAILJS_CONFIG = {
-  serviceId: 'service_aqj082y',
+  serviceId: 'service_qqmae7b',
   templateId: 'template_01xo3cc',
   publicKey: 'CbRq-uVL7aMfsPjQQ'
 };
