@@ -139,6 +139,56 @@
           </div>
         </section>
       </div>
+
+      <!-- STUDENT ABSENT LIST HISTORY -->
+      <section class="panel-card absent-history-card">
+        <div class="panel-header absent-history-header">
+          <div class="panel-title">
+            <i data-lucide="history" style="width: 18px; height: 18px; color: #ef4444;"></i>
+            Student Absent List History
+          </div>
+          <div class="absent-summary-pills">
+            <span class="summary-pill pill-red">Total Absent: <strong id="absentTotalCount">0</strong></span>
+            <span class="summary-pill pill-amber">Unique Students: <strong id="absentUniqueCount">0</strong></span>
+            <button type="button" id="exportAbsentCsvBtn" class="btn-outline-sm">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="absent-filters-row">
+          <div class="filter-item filter-search">
+            <input type="text" id="absentSearchInput" placeholder="Search by name, roll no, or lecture...">
+          </div>
+          <div class="filter-item">
+            <select id="absentClassFilter">
+              <option value="ALL">All Classes</option>
+            </select>
+          </div>
+          <div class="filter-item">
+            <input type="date" id="absentDateFilter" title="Filter by date">
+          </div>
+          <button type="button" id="clearAbsentFiltersBtn" class="btn-outline-sm">Reset</button>
+        </div>
+
+        <div class="absent-table-wrap">
+          <table class="absent-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Class</th>
+                <th>Roll No</th>
+                <th>Student Name</th>
+                <th>Lecture / Subject</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="absentHistoryBody">
+              <tr>
+                <td colspan="6" class="empty-history-cell">No absent records found.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
 
     <footer class="portal-footer">
@@ -154,6 +204,6 @@
   </div>
 
   <script src="../admin_folder/students_6sem.js?v=5"></script>
-  <script src="user_panel.js?v=1"></script>
+  <script src="user_panel.js?v=2"></script>
 </body>
 </html>

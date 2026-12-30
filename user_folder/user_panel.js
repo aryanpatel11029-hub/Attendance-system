@@ -87,6 +87,154 @@ document.addEventListener('DOMContentLoaded', async () => {
   );
   document.getElementById('infoTodayAbsents').textContent = todayScopedAbsents.length;
 
+  // Student Absent List History (scoped to user's division)
+  const absentHistoryBody = document.getElementById('absentHistoryBody');
+  const absentSearchInput = document.getElementById('absentSearchInput');
+  const absentClassFilter = document.getElementById('absentClassFilter');
+  const absentDateFilter = document.getElementById('absentDateFilter');
+  const clearAbsentFiltersBtn = document.getElementById('clearAbsentFiltersBtn');
+  const exportAbsentCsvBtn = document.getElementById('exportAbsentCsvBtn');
+  const absentTotalCountEl = document.getElementById('absentTotalCount');
+  const absentUniqueCountEl = document.getElementById('absentUniqueCount');
+
+  const scopedAbsentRecords = records
+    .filter((r) => {
+      const isAbsent = String(r.status || '').toLowerCase() !== 'present';
+      const inScope = divScope === '6A'
+        ? r.class === '6CE-A' || r.class === '6IT-A'
+        : !String(r.class || '').endsWith('-A');
+      return isAbsent && inScope;
+    })
+    .sort((a, b) => {
+      const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
+      if (dateCmp !== 0) return dateCmp;
+      const classCmp = String(a.class || '').localeCompare(String(b.class || ''));
+      if (classCmp !== 0) return classCmp;
+      return String(a.roll || '').localeCompare(String(b.roll || ''), undefined, { numeric: true });
+    });
+
+  if (absentClassFilter) {
+    const uniqueClasses = Array.from(
+      new Set(
+        scopedAbsentRecords
+          .map((r) => r.class)
+          .concat(scopedStudents.map((s) => s.class))
+          .filter(Boolean)
+      )
+    ).sort();
+    uniqueClasses.forEach((cls) => {
+      const opt = document.createElement('option');
+      opt.value = cls;
+      opt.textContent = cls;
+      absentClassFilter.appendChild(opt);
+    });
+  }
+
+  function getFilteredAbsents() {
+    const q = (absentSearchInput ? absentSearchInput.value : '').trim().toLowerCase();
+    const cls = absentClassFilter ? absentClassFilter.value : 'ALL';
+    const dt = absentDateFilter ? absentDateFilter.value : '';
+
+    return scopedAbsentRecords.filter((r) => {
+      if (cls !== 'ALL' && r.class !== cls) return false;
+      if (dt && r.date !== dt) return false;
+      if (q) {
+        const hay = `${r.name || ''} ${r.roll || ''} ${r.lecture || ''} ${r.class || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderAbsentHistory() {
+    if (!absentHistoryBody) return;
+    const list = getFilteredAbsents();
+
+    if (absentTotalCountEl) absentTotalCountEl.textContent = list.length;
+    if (absentUniqueCountEl) {
+      const uniq = new Set(list.map((r) => `${r.class || ''}::${r.roll || ''}::${r.name || ''}`));
+      absentUniqueCountEl.textContent = uniq.size;
+    }
+
+    absentHistoryBody.textContent = '';
+    if (list.length === 0) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 6;
+      td.className = 'empty-history-cell';
+      td.textContent = 'No absent records found for the selected filters.';
+      tr.appendChild(td);
+      absentHistoryBody.appendChild(tr);
+      return;
+    }
+
+    list.forEach((r) => {
+      const tr = document.createElement('tr');
+
+      const tdDate = document.createElement('td');
+      tdDate.textContent = r.date || '-';
+
+      const tdClass = document.createElement('td');
+      const clsSpan = document.createElement('span');
+      clsSpan.className = 'badge-class';
+      clsSpan.textContent = r.class || '-';
+      tdClass.appendChild(clsSpan);
+
+      const tdRoll = document.createElement('td');
+      tdRoll.textContent = r.roll || '-';
+
+      const tdName = document.createElement('td');
+      tdName.textContent = r.name || 'Unknown';
+
+      const tdLecture = document.createElement('td');
+      tdLecture.textContent = r.lecture || '-';
+
+      const tdStatus = document.createElement('td');
+      const stSpan = document.createElement('span');
+      stSpan.className = 'badge-absent';
+      stSpan.textContent = r.status || 'Absent';
+      tdStatus.appendChild(stSpan);
+
+      tr.append(tdDate, tdClass, tdRoll, tdName, tdLecture, tdStatus);
+      absentHistoryBody.appendChild(tr);
+    });
+  }
+
+  if (absentSearchInput) absentSearchInput.addEventListener('input', renderAbsentHistory);
+  if (absentClassFilter) absentClassFilter.addEventListener('change', renderAbsentHistory);
+  if (absentDateFilter) absentDateFilter.addEventListener('change', renderAbsentHistory);
+  if (clearAbsentFiltersBtn) {
+    clearAbsentFiltersBtn.addEventListener('click', () => {
+      if (absentSearchInput) absentSearchInput.value = '';
+      if (absentClassFilter) absentClassFilter.value = 'ALL';
+      if (absentDateFilter) absentDateFilter.value = '';
+      renderAbsentHistory();
+    });
+  }
+
+  if (exportAbsentCsvBtn) {
+    exportAbsentCsvBtn.addEventListener('click', () => {
+      const list = getFilteredAbsents();
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Date', 'Class', 'Roll No', 'Student Name', 'Lecture', 'Status']];
+      list.forEach((r) => {
+        rows.push([r.date || '', r.class || '', r.roll || '', r.name || '', r.lecture || '', r.status || 'Absent']);
+      });
+      const csv = rows.map((row) => row.map(esc).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `absent_history_${divScope}_${todayYMD}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  renderAbsentHistory();
+
   // Change Password
   const pwForm = document.getElementById('changePasswordForm');
   const pwMsg = document.getElementById('pwMessage');
