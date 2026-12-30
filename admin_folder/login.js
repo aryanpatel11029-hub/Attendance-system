@@ -149,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 1) Try EmailJS (for static GitHub Pages) if configured
         let sentViaMail = false;
+        let mailErrorDetail = '';
         if (EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
           try {
             const ejRes = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
@@ -167,9 +168,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
               })
             });
-            if (ejRes.ok) sentViaMail = true;
+            if (ejRes.ok) {
+              sentViaMail = true;
+            } else {
+              const errBody = await ejRes.text();
+              mailErrorDetail = `EmailJS (${ejRes.status}): ${errBody}`;
+            }
           } catch (err) {
             sentViaMail = false;
+            mailErrorDetail = `EmailJS network error: ${err.message}`;
           }
         }
 
@@ -198,7 +205,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           activeResetOtp = null;
           activeResetExpiry = 0;
-          showError('Could not send OTP email. Run on a PHP server with mailer/send_otp.php (.env) or configure EmailJS.');
+          showError(
+            mailErrorDetail ||
+              'Could not send OTP email. Run on a PHP server with mailer/send_otp.php (.env) or configure EmailJS.'
+          );
         }
       } else {
         showError('Invalid Email ID.');
