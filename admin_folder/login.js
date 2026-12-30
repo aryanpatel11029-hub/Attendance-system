@@ -3,9 +3,9 @@ const EXPECTED_EMAIL_HASH = '0b086f42786fb49fac73a993c4898464e40cd435af8ec31263e
 
 // Optional: Configure EmailJS (free at emailjs.com) to send real OTP emails from GitHub Pages
 const EMAILJS_CONFIG = {
-  serviceId: '',
-  templateId: '',
-  publicKey: ''
+  serviceId: 'service_aqj082y',
+  templateId: 'template_01xo3cc',
+  publicKey: 'CbRq-uVL7aMfsPjQQ'
 };
 
 let activeResetOtp = null;
@@ -159,8 +159,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 template_id: EMAILJS_CONFIG.templateId,
                 user_id: EMAILJS_CONFIG.publicKey,
                 template_params: {
+                  email: email,
                   to_email: email,
-                  otp_code: activeResetOtp
+                  passcode: activeResetOtp,
+                  otp_code: activeResetOtp,
+                  time: new Date(activeResetExpiry).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 }
               })
             });
