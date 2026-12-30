@@ -1,0 +1,182 @@
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function getLocalTodayYMD() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getInitials(name, fallback) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+  if (parts.length === 1 && parts[0].length >= 2) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return fallback;
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  if (typeof lucide !== 'undefined') {
+    lucide.createIcons();
+  }
+
+  const now = new Date();
+  const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+
+  const headerDateEl = document.getElementById('headerDateText');
+  if (headerDateEl) {
+    headerDateEl.textContent = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+  }
+  const footerYearEl = document.getElementById('footerYear');
+  if (footerYearEl) footerYearEl.textContent = now.getFullYear();
+
+  const authRaw = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
+  let authData = {};
+  try {
+    authData = JSON.parse(authRaw || '{}');
+  } catch (e) {
+    authData = {};
+  }
+
+  const userEmail = String(authData.user || 'aryanpatel11029@gmail.com').toLowerCase();
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  const scopeLabel = divScope === '6A' ? 'Sem 6 — Division A' : 'Division B (Sem 1–8)';
+  const fallbackInitials = divScope === '6A' ? 'TA' : 'AP';
+  const emailHash = await sha256Hex(userEmail);
+  const storageKey = `portal_profile_${emailHash}`;
+
+  const defaultProfile = {
+    fullName: divScope === '6A' ? 'Tirth Sanyaja' : 'Aryan Patel',
+    role: 'Class Representative (CR)',
+    phone: '',
+    department: 'Computer Engineering / IT',
+    semester: divScope === '6A' ? 'Semester 6 (Div-A)' : 'Semester 6 (Div-B)',
+    bio: divScope === '6A'
+      ? 'Managing 6th Semester Division A attendance, timetable, and student records.'
+      : 'Managing Division B attendance, timetable, and student operations.',
+    updatedAt: ''
+  };
+
+  function loadProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+      return saved ? { ...defaultProfile, ...saved } : { ...defaultProfile };
+    } catch (e) {
+      return { ...defaultProfile };
+    }
+  }
+
+  // Scoped counts
+  let students = [];
+  try {
+    const savedStudents = localStorage.getItem('portal_students_v2');
+    students = savedStudents ? JSON.parse(savedStudents) : (window.SEM6_STUDENTS || []);
+  } catch (e) {
+    students = window.SEM6_STUDENTS || [];
+  }
+  const scopedStudents = students.filter((st) =>
+    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
+  );
+
+  let records = [];
+  try {
+    records = JSON.parse(localStorage.getItem('attendance_records') || '[]');
+  } catch (e) {
+    records = [];
+  }
+  const todayYMD = getLocalTodayYMD();
+  const scopedAbsents = records.filter(
+    (r) =>
+      String(r.status || '').toLowerCase() !== 'present' &&
+      (divScope === '6A' ? r.class === '6CE-A' || r.class === '6IT-A' : !String(r.class || '').endsWith('-A'))
+  );
+  const todayScopedAbsents = scopedAbsents.filter((r) => r.date === todayYMD);
+
+  document.getElementById('infoStudentsCount').textContent = scopedStudents.length;
+  document.getElementById('infoTodayAbsents').textContent = todayScopedAbsents.length;
+  document.getElementById('infoTotalAbsents').textContent = scopedAbsents.length;
+  document.getElementById('infoScope').textContent = scopeLabel;
+  document.getElementById('headerUserScope').textContent = scopeLabel;
+  document.getElementById('profileScopeBadge').textContent = divScope === '6A' ? '6th Sem Div-A' : 'Division B';
+  document.getElementById('infoSignedInAt').textContent = authData.loggedInAt
+    ? new Date(authData.loggedInAt).toLocaleString()
+    : 'Active Session';
+
+  const fullNameInput = document.getElementById('fullNameInput');
+  const roleInput = document.getElementById('roleInput');
+  const emailInput = document.getElementById('emailInput');
+  const phoneInput = document.getElementById('phoneInput');
+  const departmentInput = document.getElementById('departmentInput');
+  const semesterInput = document.getElementById('semesterInput');
+  const bioInput = document.getElementById('bioInput');
+  const profileMsg = document.getElementById('profileMsg');
+
+  function showProfileMsg(text, isSuccess) {
+    profileMsg.textContent = text;
+    profileMsg.className = `status-msg ${isSuccess ? 'success' : 'error'}`;
+  }
+
+  function renderProfile(p) {
+    const initials = getInitials(p.fullName, fallbackInitials);
+    document.getElementById('headerAvatar').textContent = initials;
+    document.getElementById('profileAvatarXl').textContent = initials;
+    document.getElementById('headerUserName').textContent = p.fullName || userEmail.split('@')[0];
+    document.getElementById('displayFullName').textContent = p.fullName || 'CR User';
+    document.getElementById('displayRole').textContent = p.role || 'Class Representative (CR)';
+    document.getElementById('displayEmail').textContent = userEmail;
+    document.getElementById('infoDepartment').textContent = p.department || '-';
+    document.getElementById('infoPhone').textContent = p.phone || 'Not set';
+    document.getElementById('infoUpdatedAt').textContent = p.updatedAt
+      ? new Date(p.updatedAt).toLocaleString()
+      : 'Default';
+
+    fullNameInput.value = p.fullName;
+    roleInput.value = p.role;
+    emailInput.value = userEmail;
+    phoneInput.value = p.phone;
+    departmentInput.value = p.department;
+    semesterInput.value = p.semester;
+    bioInput.value = p.bio;
+  }
+
+  renderProfile(loadProfile());
+
+  const profileForm = document.getElementById('profileForm');
+  if (profileForm) {
+    profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const updated = {
+        fullName: fullNameInput.value.trim() || defaultProfile.fullName,
+        role: roleInput.value.trim() || defaultProfile.role,
+        phone: phoneInput.value.trim(),
+        department: departmentInput.value.trim() || defaultProfile.department,
+        semester: semesterInput.value.trim() || defaultProfile.semester,
+        bio: bioInput.value.trim(),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(storageKey, JSON.stringify(updated));
+      renderProfile(updated);
+      showProfileMsg('Profile saved successfully!', true);
+    });
+  }
+
+  const resetProfileBtn = document.getElementById('resetProfileBtn');
+  if (resetProfileBtn) {
+    resetProfileBtn.addEventListener('click', () => {
+      localStorage.removeItem(storageKey);
+      renderProfile({ ...defaultProfile });
+      showProfileMsg('Profile reset to default values.', true);
+    });
+  }
+});
