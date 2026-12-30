@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>User Panel - Academic Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="auth.js?v=2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="user_panel.css">
+</head>
+<body>
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="brand-box">
+      <div class="brand-icon">
+        <i data-lucide="graduation-cap" style="width: 20px; height: 20px;"></i>
+      </div>
+      <div class="brand-text">
+        <h2>Academic Portal</h2>
+        <span>Attendance &amp; Operations</span>
+      </div>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="../index.html" class="nav-link"><i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i><span>Dashboard</span></a></li>
+      <li><a href="attendance_admin.html" class="nav-link"><i data-lucide="user-check" style="width: 18px; height: 18px;"></i><span>Attendance</span></a></li>
+      <li><a href="timetable.html" class="nav-link"><i data-lucide="calendar" style="width: 18px; height: 18px;"></i><span>Timetable</span></a></li>
+      <li><a href="student.html" class="nav-link"><i data-lucide="users" style="width: 18px; height: 18px;"></i><span>Students</span></a></li>
+      <li><a href="attendance_tracking.html" class="nav-link"><i data-lucide="bar-chart-2" style="width: 18px; height: 18px;"></i><span>Reports</span></a></li>
+      <li><a href="timetable_upload.html" class="nav-link"><i data-lucide="upload" style="width: 18px; height: 18px;"></i><span>TimeTable upload</span></a></li>
+      <li><a href="user_panel.html" class="nav-link active"><i data-lucide="user-cog" style="width: 18px; height: 18px;"></i><span>User Panel</span></a></li>
+    </ul>
+
+    <a href="../login.html" class="logout-link">
+      <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+      <span>Logout</span>
+    </a>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <header class="top-header">
+      <div class="header-actions">
+        <div class="header-date">
+          <i data-lucide="calendar" style="width: 16px; height: 16px;"></i>
+          <span id="headerDateText">Wednesday, 30 December 2026</span>
+        </div>
+        <div class="user-profile">
+          <div class="user-avatar" id="headerAvatar">CR</div>
+          <div class="user-meta">
+            <span class="user-name" id="headerUserName">CR</span>
+            <span class="user-role" id="headerUserScope">Division B</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+      <div class="page-title-row">
+        <div class="page-title-text">
+          <h1>User Panel</h1>
+          <p>Manage your CR profile, assigned division access, password, and data backup.</p>
+        </div>
+      </div>
+
+      <div class="user-grid">
+        <!-- PROFILE CARD -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="user-circle" style="width: 18px; height: 18px; color: #4f46e5;"></i>Account Profile</div>
+            <span class="scope-badge" id="profileScopeBadge">Division B</span>
+          </div>
+
+          <div class="profile-summary">
+            <div class="profile-avatar-lg" id="profileAvatarLg">CR</div>
+            <div>
+              <h3 id="profileEmail">aryanpatel11029@gmail.com</h3>
+              <p id="profileRoleText">Class Representative (CR)</p>
+            </div>
+          </div>
+
+          <ul class="info-list">
+            <li><span>Assigned Access</span><strong id="infoAssignedScope">Division B (Sem 1–8)</strong></li>
+            <li><span>Students in Scope</span><strong id="infoStudentsCount">0</strong></li>
+            <li><span>Today's Absent Entries</span><strong id="infoTodayAbsents">0</strong></li>
+            <li><span>Signed In At</span><strong id="infoSignedInAt">-</strong></li>
+          </ul>
+
+          <div class="quick-btn-row">
+            <a href="attendance_tracking.html" class="btn-primary-sm">Take Attendance</a>
+            <a href="timetable.html" class="btn-outline-sm">View Timetable</a>
+            <a href="student.html" class="btn-outline-sm">Students</a>
+          </div>
+        </section>
+
+        <!-- CHANGE PASSWORD CARD -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="shield-check" style="width: 18px; height: 18px; color: #10b981;"></i>Change Password</div>
+          </div>
+
+          <div id="pwMessage" class="status-msg"></div>
+
+          <form id="changePasswordForm" class="pw-form">
+            <div class="form-group">
+              <label for="currentPw">Current Password</label>
+              <input type="password" id="currentPw" placeholder="Enter current password" required>
+            </div>
+            <div class="form-group">
+              <label for="newPw">New Password (min 8 chars)</label>
+              <input type="password" id="newPw" minlength="8" placeholder="Enter new password" required>
+            </div>
+            <div class="form-group">
+              <label for="confirmPw">Confirm New Password</label>
+              <input type="password" id="confirmPw" minlength="8" placeholder="Confirm new password" required>
+            </div>
+            <button type="submit" class="btn-primary-sm" style="width: 100%; justify-content: center;">Update Password</button>
+          </form>
+        </section>
+
+        <!-- DATA & SESSION TOOLS -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i data-lucide="database" style="width: 18px; height: 18px; color: #3b82f6;"></i>Data Backup &amp; Session</div>
+          </div>
+
+          <p class="muted-desc">Download a JSON backup of your browser's attendance, student, and faculty WhatsApp records, or manage your session.</p>
+
+          <div class="tools-stack">
+            <button type="button" id="exportBackupBtn" class="btn-outline-sm" style="width: 100%; justify-content: center;">Export Portal Data (JSON)</button>
+            <button type="button" id="resetDefaultPwBtn" class="btn-outline-sm" style="width: 100%; justify-content: center;">Reset Password to Default</button>
+            <button type="button" id="logoutBtn" class="btn-danger-sm" style="width: 100%; justify-content: center;">Sign Out</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="portal-footer">
+      <span>© <span id="footerYear">2026</span> Academic Operations Portal. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="#privacy">Privacy Policy</a>
+        <span>|</span>
+        <a href="#terms">Terms of Service</a>
+        <span>|</span>
+        <a href="#help">Help &amp; Support</a>
+      </div>
+    </footer>
+  </div>
+
+  <script src="students_6sem.js?v=5"></script>
+  <script src="user_panel.js?v=1"></script>
+</body>
+</html>
