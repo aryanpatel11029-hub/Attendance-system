@@ -160,20 +160,26 @@ document.addEventListener('DOMContentLoaded', () => {
   function populateClasses(preferredClass) {
     if (!semesterSelect || !classSelect) return;
     const semNum = semesterSelect.value || '5';
-    const ce = `${semNum}CE-B`;
-    const it = `${semNum}IT-B`;
+    const ceA = `${semNum}CE-A`;
+    const ceB = `${semNum}CE-B`;
+    const itA = `${semNum}IT-A`;
+    const itB = `${semNum}IT-B`;
     classSelect.innerHTML = `
-      <option value="${ce}">${ce}</option>
-      <option value="${it}">${it}</option>
+      <option value="${ceA}">${ceA}</option>
+      <option value="${ceB}">${ceB}</option>
+      <option value="${itA}">${itA}</option>
+      <option value="${itB}">${itB}</option>
     `;
-    if (preferredClass === ce || preferredClass === it) {
+    if ([ceA, ceB, itA, itB].includes(preferredClass)) {
       classSelect.value = preferredClass;
+    } else {
+      classSelect.value = ceB;
     }
   }
 
   const params = new URLSearchParams(window.location.search);
   const urlClass = params.get('class');
-  if (urlClass && /^([1-8])(CE|IT)-B$/.test(urlClass)) {
+  if (urlClass && /^([1-8])(CE|IT)-(A|B)$/.test(urlClass)) {
     const semNum = Number(urlClass.match(/^([1-8])/)[1]);
     const isOdd = semNum % 2 === 1;
     if (semesterTypeSelect) semesterTypeSelect.value = isOdd ? 'Odd Semester' : 'Even Semester';

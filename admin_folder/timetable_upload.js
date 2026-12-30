@@ -186,7 +186,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!semesterEl || !classNameEl) return;
     const semNum = semesterEl.value || '5';
     classNameEl.innerHTML = `
-      <option value="${semNum}CE-B">${semNum}CE-B</option>
+      <option value="${semNum}CE-A">${semNum}CE-A</option>
+      <option value="${semNum}CE-B" selected>${semNum}CE-B</option>
+      <option value="${semNum}IT-A">${semNum}IT-A</option>
       <option value="${semNum}IT-B">${semNum}IT-B</option>
     `;
   }

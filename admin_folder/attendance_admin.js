@@ -288,9 +288,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!filterSem || !filterClass) return;
     const sem = filterSem.value || '5';
     filterClass.innerHTML = `
+      <option value="${sem}CE-A">${sem}CE-A</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-A">${sem}IT-A</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
     `;
+    filterClass.value = `${sem}CE-B`;
     syncAdminSubjectsAndSlots();
   }
 

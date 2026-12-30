@@ -430,7 +430,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const sem = semesterSelect.value || '5';
     classSelect.innerHTML = `
       <option value="" disabled selected>Select Class</option>
+      <option value="${sem}CE-A">${sem}CE-A</option>
       <option value="${sem}CE-B">${sem}CE-B</option>
+      <option value="${sem}IT-A">${sem}IT-A</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
       ${sem === '6' ? `
         <option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option>

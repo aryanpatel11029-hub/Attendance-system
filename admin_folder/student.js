@@ -136,7 +136,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     classSelect.innerHTML =
       '<option value="All">All Classes</option>' +
-      sems.map((s) => `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`).join('');
+      sems
+        .map(
+          (s) =>
+            `<option value="${s}CE-A">${s}CE-A</option><option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-A">${s}IT-A</option><option value="${s}IT-B">${s}IT-B</option>`
+        )
+        .join('');
   }
 
   if (searchInput) searchInput.addEventListener('input', renderStudentsTable);
