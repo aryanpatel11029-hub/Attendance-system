@@ -187,12 +187,16 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
-        if (otpNotice) {
-          otpNotice.textContent = sentViaMail
-            ? `6-digit OTP sent to ${email} (valid 5 mins).`
-            : `Verification Code (valid 5 mins): ${activeResetOtp}`;
+        if (sentViaMail) {
+          if (otpNotice) {
+            otpNotice.textContent = `6-digit OTP sent to ${email}. Check your inbox (valid for 5 mins).`;
+          }
+          setPipelineStep(2);
+        } else {
+          activeResetOtp = null;
+          activeResetExpiry = 0;
+          showError('Could not send OTP email. Run on a PHP server with mailer/send_otp.php (.env) or configure EmailJS.');
         }
-        setPipelineStep(2);
       } else {
         showError('Invalid Email ID.');
       }
