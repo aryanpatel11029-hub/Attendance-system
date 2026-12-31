@@ -674,9 +674,8 @@ function renderAbsentReport(records) {
   const absents = records.filter((r) => r.status === 'Absent' || !r.status);
   const dayName = getDayNameFromYMD(activeDate);
   const sections = DAILY_REPORT_SECTIONS[dayName] || DAILY_REPORT_SECTIONS.Monday;
-  const todayTotalAbsent = absents.filter((r) => r.date === activeDate).length;
 
-  let output = `📅 Date: ${activeDate} (${dayName}) — Total Absent: ${todayTotalAbsent}\n`;
+  let output = `📅 Date: ${activeDate} (${dayName})\n`;
 
   sections.forEach((sec) => {
     output += `=== ${sec.title} ===\n`;
