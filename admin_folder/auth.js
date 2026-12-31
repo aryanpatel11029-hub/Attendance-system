@@ -90,7 +90,87 @@
     return expiresAt;
   };
 
+  async function syncGlobalUserHeader() {
+    const email = String(authData.user || '').toLowerCase();
+    const scope = window.getPortalDivisionScope();
+    const role = window.getPortalUserRole();
+    const fallbackName = scope === '6F'
+      ? 'Sumit Rathor'
+      : scope === '6A'
+        ? 'Tirth Sanyaja'
+        : email.startsWith('mrpatelgaming07')
+          ? 'Mr Patel'
+          : 'Aryan Patel';
+    const fallbackScope = role === 'admin'
+      ? 'Admin — All Divisions'
+      : scope === '6F'
+        ? 'Sem 6 — Division F'
+        : scope === '6A'
+          ? 'Sem 6 — Division A'
+          : 'Division B (Sem 1–8)';
+
+    let savedProfile = null;
+    try {
+      if (window.crypto && crypto.subtle && email) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+        const hash = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        savedProfile = JSON.parse(localStorage.getItem(`portal_profile_${hash}`) || 'null');
+      }
+    } catch (e) {
+      savedProfile = null;
+    }
+
+    const displayName = (savedProfile && savedProfile.fullName) ? savedProfile.fullName : fallbackName;
+    const parts = displayName.trim().split(/\s+/).filter(Boolean);
+    const initials = parts.length >= 2
+      ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+      : displayName.slice(0, 2).toUpperCase();
+    const photoUrl = savedProfile && savedProfile.photoDataUrl ? savedProfile.photoDataUrl : '';
+
+    document.querySelectorAll('.user-profile').forEach((box) => {
+      const av = box.querySelector('.user-avatar');
+      const nm = box.querySelector('.user-name');
+      const rl = box.querySelector('.user-role');
+      if (av) {
+        av.textContent = '';
+        if (photoUrl) {
+          const img = document.createElement('img');
+          img.src = photoUrl;
+          img.alt = displayName;
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '50%';
+          img.style.display = 'block';
+          av.appendChild(img);
+          av.style.background = 'transparent';
+          av.style.overflow = 'hidden';
+        } else {
+          av.textContent = initials;
+        }
+      }
+      if (nm) nm.textContent = displayName;
+      if (rl) rl.textContent = fallbackScope;
+    });
+
+    const greetingEl = document.getElementById('greetingHeading');
+    if (greetingEl) {
+      const hr = new Date().getHours();
+      const firstName = parts[0] || 'CR';
+      if (hr >= 5 && hr < 12) {
+        greetingEl.textContent = `Good morning, ${firstName}! 👋`;
+      } else if (hr >= 12 && hr < 17) {
+        greetingEl.textContent = `Good afternoon, ${firstName}! ☀️`;
+      } else if (hr >= 17 && hr < 21) {
+        greetingEl.textContent = `Good evening, ${firstName}! 🌆`;
+      } else {
+        greetingEl.textContent = `Good night, ${firstName}! 🌙`;
+      }
+    }
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    syncGlobalUserHeader();
     if (portalRole === 'user') {
       const crHref = window.location.pathname.includes('/user_folder/')
         ? 'attendance_Cr.html'
