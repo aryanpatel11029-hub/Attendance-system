@@ -149,6 +149,10 @@ function getElectiveLabel(cls, roll) {
   const itSet = window.DOTNET_IT_ROLLS || new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
   if (cls === '6CE-B' && !Number.isNaN(r)) return ceSet.has(r) ? '.NET' : 'ADV. JAVA';
   if (cls === '6IT-B' && !Number.isNaN(r)) return itSet.has(r) ? '.NET' : 'ADV. JAVA';
+  const ceaSet = window.DOTNET_CEA_ROLLS || new Set([1, 2, 4, 6, 7, 9, 12, 18, 21, 24, 26, 31, 40, 41, 42, 43]);
+  const itaSet = window.DOTNET_ITA_ROLLS || new Set([2, 3, 4, 5, 8, 10, 11, 12, 13, 15]);
+  if (cls === '6CE-A' && !Number.isNaN(r)) return ceaSet.has(r) ? '.NET' : 'ADV. JAVA';
+  if (cls === '6IT-A' && !Number.isNaN(r)) return itaSet.has(r) ? '.NET' : 'ADV. JAVA';
   return '';
 }
 
@@ -650,6 +654,52 @@ const DAILY_REPORT_SECTIONS = {
   ]
 };
 
+const DAILY_REPORT_SECTIONS_A = {
+  Monday: [
+    { title: 'Lecture 1 — .NET (Faculty: BD)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'NET' },
+    { title: 'Lecture 2 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'JAVA' },
+    { title: 'Lecture 3 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 4 — Library', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Tuesday: [
+    { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — AIML (Faculty: CP)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 4 — .NET (Faculty: PJT)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'NET' },
+    { title: 'Lecture 4 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'JAVA' },
+    { title: 'Lecture 5 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' },
+    { title: 'Lecture 6 — React (Faculty: JMK)', lectures: ['Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Wednesday: [
+    { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — CCT (Faculty: T&P Department)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' }
+  ],
+  Thursday: [
+    { title: 'Lectures 1, 2 — React (Faculty: SMS)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — AIML (Faculty: CP)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 4 — .NET (Faculty: BD)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'NET' },
+    { title: 'Lecture 4 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'JAVA' }
+  ],
+  Friday: [
+    { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — Library', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — React (Faculty: SMS)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 5 — AIML (Faculty: HS)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Saturday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Sunday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ]
+};
+
 function matchesSectionFilter(row, filterType) {
   if (filterType === 'NET') return getElectiveLabel(row.class, row.roll) === '.NET';
   if (filterType === 'JAVA') return getElectiveLabel(row.class, row.roll) === 'ADV. JAVA';
@@ -670,10 +720,18 @@ function renderAbsentReport(records) {
   const reportEl = document.getElementById('reportContent');
   if (!reportEl) return;
 
+  const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const activeDate = getLocalTodayYMD();
-  const absents = records.filter((r) => r.status === 'Absent' || !r.status);
+  const absents = records.filter((r) => {
+    const isAbs = r.status === 'Absent' || !r.status;
+    const inScope = divScope === '6A'
+      ? (r.class === '6CE-A' || r.class === '6IT-A')
+      : !String(r.class || '').endsWith('-A');
+    return isAbs && inScope;
+  });
   const dayName = getDayNameFromYMD(activeDate);
-  const sections = DAILY_REPORT_SECTIONS[dayName] || DAILY_REPORT_SECTIONS.Monday;
+  const sectionMap = divScope === '6A' ? DAILY_REPORT_SECTIONS_A : DAILY_REPORT_SECTIONS;
+  const sections = sectionMap[dayName] || sectionMap.Monday;
 
   let output = `📅 Date: ${activeDate} (${dayName})\n`;
 
