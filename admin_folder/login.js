@@ -13,6 +13,11 @@ const PORTAL_USERS = [
     emailHash: '9fa6247eea61a12bbb0190b00285f263800620fa063d90da359ece49cc211d0f',
     defaultPwHash: '427b7861738843ee29a241f286bf19d6cc880a0e4afb6afc0100a37bfea8e877',
     divisionScope: 'B'
+  },
+  {
+    emailHash: '634122a22bfce3e8889946122b03fc043636c925833701d601963372f3b87012',
+    defaultPwHash: '427b7861738843ee29a241f286bf19d6cc880a0e4afb6afc0100a37bfea8e877',
+    divisionScope: '6F'
   }
 ];
 
@@ -148,6 +153,30 @@ document.addEventListener('DOMContentLoaded', () => {
       const password = passwordInput.value;
       const remember = document.getElementById('rememberMe')?.checked;
 
+      const [emailHash, enteredHash] = await Promise.all([sha256Hex(email), sha256Hex(password)]);
+      const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
+      const localOverrideHash = localStorage.getItem(`portal_pw_hash_${emailHash}`);
+
+      if (matchedUser && localOverrideHash && enteredHash === localOverrideHash) {
+        const role = (matchedUser.divisionScope === '6A' || matchedUser.divisionScope === '6F') ? 'user' : 'admin';
+        const nowMs = Date.now();
+        const sessionPayload = JSON.stringify({
+          user: email,
+          role,
+          divisionScope: matchedUser.divisionScope,
+          loggedInAt: nowMs,
+          expiresAt: nowMs + SESSION_DURATION_MS
+        });
+        sessionStorage.setItem('portal_auth_user', sessionPayload);
+        if (remember) {
+          localStorage.setItem('portal_auth_user', sessionPayload);
+        } else {
+          localStorage.removeItem('portal_auth_user');
+        }
+        window.location.replace('index.html');
+        return;
+      }
+
       if (typeof firebase !== 'undefined' && firebase.auth) {
         try {
           const persistence = remember
@@ -195,11 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      const [emailHash, enteredHash] = await Promise.all([sha256Hex(email), sha256Hex(password)]);
-      const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
-
       if (matchedUser && enteredHash === getExpectedPasswordHash(matchedUser)) {
-        const role = matchedUser.divisionScope === '6A' ? 'user' : 'admin';
+        const role = (matchedUser.divisionScope === '6A' || matchedUser.divisionScope === '6F') ? 'user' : 'admin';
         const nowMs = Date.now();
         const sessionPayload = JSON.stringify({
           user: email,
@@ -221,31 +247,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 1: Verify Email ID & Send Reset Email / OTP
+  // Step 1: Verify Email ID & Send 6-Digit OTP via EmailJS
   if (step1Form) {
     step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlerts();
       const email = document.getElementById('resetEmail').value.trim().toLowerCase();
-
-      if (typeof firebase !== 'undefined' && firebase.auth) {
-        try {
-          await firebase.auth().sendPasswordResetEmail(email);
-          step1Form.reset();
-          forgotPipeline.style.display = 'none';
-          loginForm.style.display = 'flex';
-          showSuccess(`Password reset email sent to ${email}. Check your inbox/spam folder and follow the link.`);
-        } catch (err) {
-          const code = err?.code || '';
-          if (code === 'auth/user-not-found' || code === 'auth/invalid-email') {
-            showError('No Firebase account found for this Email ID.');
-          } else {
-            showError(err?.message || 'Could not send password reset email.');
-          }
-        }
-        return;
-      }
-
       const emailHash = await sha256Hex(email);
       const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 
