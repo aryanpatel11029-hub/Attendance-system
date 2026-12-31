@@ -61,8 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingAuth = JSON.parse(existingAuthRaw) || {};
       const exp = Number(existingAuth.expiresAt) || (existingAuth.loggedInAt ? Number(existingAuth.loggedInAt) + SESSION_DURATION_MS : 0);
       if (existingAuth.user && exp && Date.now() < exp) {
-        const isUser = existingAuth.role === 'user' || String(existingAuth.user).toLowerCase() === 'tirthsanyaja007@gmail.com';
-        window.location.replace(isUser ? 'user_folder/user_panel.html' : 'index.html');
+        window.location.replace('index.html');
         return;
       }
     } catch (e) {}
@@ -178,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else {
             localStorage.removeItem('portal_auth_user');
           }
-          window.location.replace(role === 'user' ? 'user_folder/user_panel.html' : 'index.html');
+          window.location.replace('index.html');
           return;
         } catch (err) {
           const code = err?.code || '';
@@ -215,7 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           localStorage.removeItem('portal_auth_user');
         }
-        window.location.replace(role === 'user' ? 'user_folder/user_panel.html' : 'index.html');
+        window.location.replace('index.html');
       } else {
         showError('Invalid Email ID or Password. Please try again.');
       }

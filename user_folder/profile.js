@@ -56,21 +56,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const scopeLabel = divScope === '6A' ? 'Sem 6 — Division A' : 'Division B (Sem 1–8)';
   const fallbackInitials = divScope === '6A' ? 'TA' : 'AP';
-
-  if (userRole === 'user') {
-    document.querySelectorAll('.nav-links a').forEach((link) => {
-      const href = link.getAttribute('href') || '';
-      if (href.includes('../index.html') || href.includes('../admin_folder/')) {
-        link.closest('li')?.remove();
-      }
-    });
-    document.querySelectorAll('.quick-btn-row a').forEach((btn) => {
-      const href = btn.getAttribute('href') || '';
-      if (href.includes('../index.html')) {
-        btn.remove();
-      }
-    });
-  }
   const emailHash = await sha256Hex(userEmail);
   const storageKey = `portal_profile_${emailHash}`;
 

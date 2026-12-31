@@ -47,7 +47,9 @@
     String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com';
   const portalRole = isUserRole ? 'user' : 'admin';
 
-  if (portalRole === 'user' && !window.location.pathname.includes('/user_folder/')) {
+  const adminOnlyPages = ['attendance_admin.html', 'timetable_upload.html'];
+  const currentPath = window.location.pathname.toLowerCase();
+  if (portalRole === 'user' && adminOnlyPages.some((p) => currentPath.includes(p))) {
     const userPanelPath = isInSubFolder ? '../user_folder/user_panel.html' : 'user_folder/user_panel.html';
     window.location.replace(userPanelPath);
     return;
@@ -69,6 +71,15 @@
   };
 
   document.addEventListener('DOMContentLoaded', () => {
+    if (portalRole === 'user') {
+      document.querySelectorAll('.nav-links a').forEach((link) => {
+        const href = (link.getAttribute('href') || '').toLowerCase();
+        if (adminOnlyPages.some((p) => href.includes(p))) {
+          link.closest('li')?.remove();
+        }
+      });
+    }
+
     document.querySelectorAll('.logout-link').forEach((btn) => {
       btn.setAttribute('href', loginPath);
       btn.addEventListener('click', (e) => {
