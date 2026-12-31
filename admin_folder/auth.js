@@ -49,6 +49,11 @@
 
   const adminOnlyPages = ['timetable_upload.html'];
   const currentPath = window.location.pathname.toLowerCase();
+  if (portalRole === 'user' && currentPath.includes('attendance_admin.html')) {
+    const crAttendancePath = isInSubFolder ? '../user_folder/attendance_Cr.html' : 'user_folder/attendance_Cr.html';
+    window.location.replace(crAttendancePath);
+    return;
+  }
   if (portalRole === 'user' && adminOnlyPages.some((p) => currentPath.includes(p))) {
     const userPanelPath = isInSubFolder ? '../user_folder/user_panel.html' : 'user_folder/user_panel.html';
     window.location.replace(userPanelPath);
@@ -72,10 +77,18 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     if (portalRole === 'user') {
+      const crHref = window.location.pathname.includes('/user_folder/')
+        ? 'attendance_Cr.html'
+        : isInSubFolder
+          ? '../user_folder/attendance_Cr.html'
+          : 'user_folder/attendance_Cr.html';
+
       document.querySelectorAll('.nav-links a').forEach((link) => {
         const href = (link.getAttribute('href') || '').toLowerCase();
         if (adminOnlyPages.some((p) => href.includes(p))) {
           link.closest('li')?.remove();
+        } else if (href.includes('attendance_admin.html')) {
+          link.setAttribute('href', crHref);
         }
       });
     }
