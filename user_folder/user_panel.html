@@ -101,46 +101,6 @@
             <a href="../admin_folder/student.html" class="btn-outline-sm">Students</a>
           </div>
         </section>
-
-        <!-- CHANGE PASSWORD CARD -->
-        <section class="panel-card">
-          <div class="panel-header">
-            <div class="panel-title"><i data-lucide="shield-check" style="width: 18px; height: 18px; color: #10b981;"></i>Change Password</div>
-          </div>
-
-          <div id="pwMessage" class="status-msg"></div>
-
-          <form id="changePasswordForm" class="pw-form">
-            <div class="form-group">
-              <label for="currentPw">Current Password</label>
-              <input type="password" id="currentPw" placeholder="Enter current password" required>
-            </div>
-            <div class="form-group">
-              <label for="newPw">New Password (min 8 chars)</label>
-              <input type="password" id="newPw" minlength="8" placeholder="Enter new password" required>
-            </div>
-            <div class="form-group">
-              <label for="confirmPw">Confirm New Password</label>
-              <input type="password" id="confirmPw" minlength="8" placeholder="Confirm new password" required>
-            </div>
-            <button type="submit" class="btn-primary-sm" style="width: 100%; justify-content: center;">Update Password</button>
-          </form>
-        </section>
-
-        <!-- DATA & SESSION TOOLS -->
-        <section class="panel-card">
-          <div class="panel-header">
-            <div class="panel-title"><i data-lucide="database" style="width: 18px; height: 18px; color: #3b82f6;"></i>Data Backup &amp; Session</div>
-          </div>
-
-          <p class="muted-desc">Download a JSON backup of your browser's attendance, student, and faculty WhatsApp records, or manage your session.</p>
-
-          <div class="tools-stack">
-            <button type="button" id="exportBackupBtn" class="btn-outline-sm" style="width: 100%; justify-content: center;">Export Portal Data (JSON)</button>
-            <button type="button" id="resetDefaultPwBtn" class="btn-outline-sm" style="width: 100%; justify-content: center;">Reset Password to Default</button>
-            <button type="button" id="logoutBtn" class="btn-danger-sm" style="width: 100%; justify-content: center;">Sign Out</button>
-          </div>
-        </section>
       </div>
 
       <!-- STUDENT ABSENT LIST HISTORY -->
