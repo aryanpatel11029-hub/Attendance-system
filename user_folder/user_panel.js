@@ -63,9 +63,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  document.getElementById('headerAvatar').textContent = initials;
-  document.getElementById('profileAvatarLg').textContent = initials;
-  document.getElementById('headerUserName').textContent = userEmail.split('@')[0];
+  const emailHash = await sha256Hex(userEmail);
+  let savedProfile = null;
+  try {
+    savedProfile = JSON.parse(localStorage.getItem(`portal_profile_${emailHash}`) || 'null');
+  } catch (e) {
+    savedProfile = null;
+  }
+
+  function applyPanelAvatar(el, photoUrl, fallbackText) {
+    if (!el) return;
+    el.textContent = '';
+    if (photoUrl) {
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = 'Profile Photo';
+      img.className = 'avatar-img';
+      el.appendChild(img);
+      el.classList.add('avatar-has-photo');
+    } else {
+      el.textContent = fallbackText;
+      el.classList.remove('avatar-has-photo');
+    }
+  }
+
+  const photoUrl = savedProfile && savedProfile.photoDataUrl ? savedProfile.photoDataUrl : '';
+  applyPanelAvatar(document.getElementById('headerAvatar'), photoUrl, initials);
+  applyPanelAvatar(document.getElementById('profileAvatarLg'), photoUrl, initials);
+  document.getElementById('headerUserName').textContent = (savedProfile && savedProfile.fullName) || userEmail.split('@')[0];
   document.getElementById('headerUserScope').textContent = scopeLabel;
   document.getElementById('profileScopeBadge').textContent =
     divScope === '6F' ? '6th Sem Div-F' : divScope === '6A' ? '6th Sem Div-A' : 'Division B';
@@ -251,7 +276,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Change Password
   const pwForm = document.getElementById('changePasswordForm');
   const pwMsg = document.getElementById('pwMessage');
-  const emailHash = await sha256Hex(userEmail);
 
   function showPwMsg(text, isSuccess) {
     pwMsg.textContent = text;

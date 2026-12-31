@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       : divScope === '6A'
         ? 'Managing 6th Semester Division A attendance, timetable, and student records.'
         : 'Managing Division B attendance, timetable, and student operations.',
+    photoDataUrl: '',
     updatedAt: ''
   };
 
@@ -137,10 +138,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     profileMsg.className = `status-msg ${isSuccess ? 'success' : 'error'}`;
   }
 
+  const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+  const removePhotoBtn = document.getElementById('removePhotoBtn');
+  const photoInput = document.getElementById('photoInput');
+
+  function applyAvatarPhoto(el, photoUrl, initials) {
+    if (!el) return;
+    el.textContent = '';
+    if (photoUrl) {
+      const img = document.createElement('img');
+      img.src = photoUrl;
+      img.alt = 'Profile Photo';
+      img.className = 'avatar-img';
+      el.appendChild(img);
+      el.classList.add('avatar-has-photo');
+    } else {
+      el.textContent = initials;
+      el.classList.remove('avatar-has-photo');
+    }
+  }
+
   function renderProfile(p) {
     const initials = getInitials(p.fullName, fallbackInitials);
-    document.getElementById('headerAvatar').textContent = initials;
-    document.getElementById('profileAvatarXl').textContent = initials;
+    applyAvatarPhoto(document.getElementById('headerAvatar'), p.photoDataUrl, initials);
+    applyAvatarPhoto(document.getElementById('profileAvatarXl'), p.photoDataUrl, initials);
+    if (removePhotoBtn) {
+      removePhotoBtn.style.display = p.photoDataUrl ? 'inline-flex' : 'none';
+    }
     document.getElementById('headerUserName').textContent = p.fullName || userEmail.split('@')[0];
     document.getElementById('displayFullName').textContent = p.fullName || 'CR User';
     document.getElementById('displayRole').textContent = p.role || 'Class Representative (CR)';
@@ -162,11 +186,61 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   renderProfile(loadProfile());
 
+  if (uploadPhotoBtn && photoInput) {
+    uploadPhotoBtn.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showProfileMsg('Please select a valid image file.', false);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 256;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.85);
+          const current = loadProfile();
+          current.photoDataUrl = compressed;
+          current.updatedAt = new Date().toISOString();
+          localStorage.setItem(storageKey, JSON.stringify(current));
+          renderProfile(current);
+          showProfileMsg('Profile photo updated!', true);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      photoInput.value = '';
+    });
+  }
+
+  if (removePhotoBtn) {
+    removePhotoBtn.addEventListener('click', () => {
+      const current = loadProfile();
+      current.photoDataUrl = '';
+      current.updatedAt = new Date().toISOString();
+      localStorage.setItem(storageKey, JSON.stringify(current));
+      renderProfile(current);
+      showProfileMsg('Profile photo removed.', true);
+    });
+  }
+
   const profileForm = document.getElementById('profileForm');
   if (profileForm) {
     profileForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const current = loadProfile();
       const updated = {
+        ...current,
         fullName: fullNameInput.value.trim() || defaultProfile.fullName,
         role: roleInput.value.trim() || defaultProfile.role,
         phone: phoneInput.value.trim(),

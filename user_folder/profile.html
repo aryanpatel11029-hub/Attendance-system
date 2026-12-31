@@ -92,6 +92,18 @@
             </div>
           </div>
 
+          <div class="photo-actions-row">
+            <input type="file" id="photoInput" accept="image/*" hidden>
+            <button type="button" id="uploadPhotoBtn" class="btn-outline-sm">
+              <i data-lucide="camera" style="width: 14px; height: 14px;"></i>
+              <span>Upload Photo</span>
+            </button>
+            <button type="button" id="removePhotoBtn" class="btn-danger-sm" style="display: none;">
+              <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+              <span>Remove</span>
+            </button>
+          </div>
+
           <ul class="info-list">
             <li><span>Department</span><strong id="infoDepartment">Computer Engineering / IT</strong></li>
             <li><span>Assigned Access</span><strong id="infoScope">Division B (Sem 1–8)</strong></li>
@@ -209,6 +221,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="../admin_folder/firebase_config.js?v=2"></script>
   <script src="../admin_folder/students_6sem.js?v=7"></script>
-  <script src="profile.js?v=4"></script>
+  <script src="profile.js?v=5"></script>
 </body>
 </html>
