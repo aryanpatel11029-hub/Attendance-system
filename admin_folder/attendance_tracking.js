@@ -153,6 +153,10 @@ function getElectiveLabel(cls, roll) {
   const itaSet = window.DOTNET_ITA_ROLLS || new Set([2, 3, 4, 5, 8, 10, 11, 12, 13, 15]);
   if (cls === '6CE-A' && !Number.isNaN(r)) return ceaSet.has(r) ? '.NET' : 'ADV. JAVA';
   if (cls === '6IT-A' && !Number.isNaN(r)) return itaSet.has(r) ? '.NET' : 'ADV. JAVA';
+  const cefSet = window.DOTNET_CEF_ROLLS || new Set([4, 6, 7, 9, 12, 13, 16, 19, 21, 22, 23, 24, 25, 26, 27, 28]);
+  const itfSet = window.DOTNET_ITF_ROLLS || new Set([1, 3, 6, 7, 8, 9, 10, 11, 13, 14]);
+  if (cls === '6CE-F' && !Number.isNaN(r)) return cefSet.has(r) ? '.NET' : 'ADV. JAVA';
+  if (cls === '6IT-F' && !Number.isNaN(r)) return itfSet.has(r) ? '.NET' : 'ADV. JAVA';
   return '';
 }
 
@@ -444,7 +448,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (divScope === '6F') {
       classSelect.innerHTML = `
         <option value="" disabled selected>Select Class</option>
-        <option value="6CE-F">6CE-F (6AIML/DS-F)</option>
+        <option value="6CE-F">6CE-F</option>
+        <option value="6IT-F">6IT-F</option>
       `;
       return;
     }

@@ -297,7 +297,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncAdminClasses() {
     if (!filterSem || !filterClass) return;
     if (divScope === '6F') {
-      filterClass.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
+      filterClass.innerHTML = `
+        <option value="6CE-F">6CE-F</option>
+        <option value="6IT-F">6IT-F</option>
+      `;
       filterClass.value = '6CE-F';
       syncAdminSubjectsAndSlots();
       return;

@@ -138,11 +138,63 @@ window.SEM6_STUDENTS_A = [
 
 window.SEM6_STUDENTS.push(...window.SEM6_STUDENTS_A);
 
+window.SEM6_STUDENTS_F = [
+  // 6CE-F STUDENTS (28)
+  { roll: '1', enrollment: '24SOECE11122', class: '6CE-F', name: 'SUMIT KUMAR' },
+  { roll: '2', enrollment: '24SOECE11139', class: '6CE-F', name: 'BHUSHAN PRITAM KOSODE' },
+  { roll: '3', enrollment: '24SOECE11601', class: '6CE-F', name: 'BIIRA ANITAH' },
+  { roll: '4', enrollment: '24SOECE11607', class: '6CE-F', name: 'MOHAMMAD IRSAD RAIN' },
+  { roll: '5', enrollment: '24SOECE11608', class: '6CE-F', name: 'SIAMALUBE CHIMUKA C' },
+  { roll: '6', enrollment: '24SOECE11609', class: '6CE-F', name: 'BISHAL YADAV' },
+  { roll: '7', enrollment: '24SOECE11611', class: '6CE-F', name: 'SUJIT YADAV' },
+  { roll: '8', enrollment: '24SOECE11613', class: '6CE-F', name: 'ARJUN KURMI' },
+  { roll: '9', enrollment: '24SOECE11614', class: '6CE-F', name: 'DALENDRA PRASAD SHAH' },
+  { roll: '10', enrollment: '24SOECE11615', class: '6CE-F', name: 'SUBASH KUMAR SHAH' },
+  { roll: '11', enrollment: '24SOECE11618', class: '6CE-F', name: 'NAKIYAGA HILDA FAITH' },
+  { roll: '12', enrollment: '24SOECE11619', class: '6CE-F', name: 'MUDAWAPI PERCY B' },
+  { roll: '13', enrollment: '24SOECE11620', class: '6CE-F', name: 'LOKU MARTIN MARING' },
+  { roll: '14', enrollment: '24SOECE11621', class: '6CE-F', name: 'RAKESH BHUL' },
+  { roll: '15', enrollment: '24SOECE11622', class: '6CE-F', name: 'SUDARSHAN BHUL' },
+  { roll: '16', enrollment: '24SOECE11624', class: '6CE-F', name: 'DEEPAK KUMAR CHAUDHARY' },
+  { roll: '17', enrollment: '24SOECE11627', class: '6CE-F', name: 'GASHURWE KELLY JODINE' },
+  { roll: '18', enrollment: '24SOECE11628', class: '6CE-F', name: 'BOKUL BORMON' },
+  { roll: '19', enrollment: '24SOECE11629', class: '6CE-F', name: 'MANAB CHANDRA ROY' },
+  { roll: '20', enrollment: '24SOECE11630', class: '6CE-F', name: 'NEHA CHAUDHARY' },
+  { roll: '21', enrollment: '25SOECE13032', class: '6CE-F', name: 'KHANT PRINCE MANISHBHAI' },
+  { roll: '22', enrollment: '25SOECE13033', class: '6CE-F', name: 'KHUNT KRINA PIYUSHBHAI' },
+  { roll: '23', enrollment: '25SOECE13035', class: '6CE-F', name: 'LIMBAD DHRUVAL BAKULBHAI' },
+  { roll: '24', enrollment: '25SOECE13036', class: '6CE-F', name: 'MAKVANA HIREN DINESHBHAI' },
+  { roll: '25', enrollment: '25SOECE13037', class: '6CE-F', name: 'RAMANI PRIYANSHI VIPULBHAI' },
+  { roll: '26', enrollment: '25SOECE13040', class: '6CE-F', name: 'VYAS UDAY AMITBHAI' },
+  { roll: '27', enrollment: '25SOECE13085', class: '6CE-F', name: 'SITAPARA FORAMBEN HIRENBHAI' },
+  { roll: '28', enrollment: '25SOECE13601', class: '6CE-F', name: 'MYAULE JUMA KHALID' },
+
+  // 6IT-F STUDENTS (14)
+  { roll: '1', enrollment: '24SOEIT11038', class: '6IT-F', name: 'MANISH KUMAR SAH' },
+  { roll: '2', enrollment: '24SOEIT11601', class: '6IT-F', name: 'ATUKUNDA PRECIOUS' },
+  { roll: '3', enrollment: '24SOEIT11602', class: '6IT-F', name: 'NAKAWOOYA PATRICIA' },
+  { roll: '4', enrollment: '24SOEIT11603', class: '6IT-F', name: 'NDAHIRIWE SHALOM' },
+  { roll: '5', enrollment: '24SOEIT11604', class: '6IT-F', name: 'CHIDOZIE DANIEL CHIBUIKEM' },
+  { roll: '6', enrollment: '24SOEIT11605', class: '6IT-F', name: 'PRAMENDRA YADAV' },
+  { roll: '7', enrollment: '24SOEIT11606', class: '6IT-F', name: 'WONGANI KUMWENDA' },
+  { roll: '8', enrollment: '24SOEIT11607', class: '6IT-F', name: 'MORIAH MILANE MUHUMUZA' },
+  { roll: '9', enrollment: '25SOEIT13004', class: '6IT-F', name: 'DESAI SUJAL JAYESHBHAI' },
+  { roll: '10', enrollment: '25SOEIT13006', class: '6IT-F', name: 'GHETIYA VASU BHAVESHBHAI' },
+  { roll: '11', enrollment: '25SOEIT13007', class: '6IT-F', name: 'GHODASARA SHREYU DHARMENDRA' },
+  { roll: '12', enrollment: '25SOEIT13010', class: '6IT-F', name: 'NAKUM PRATIK NARENDRABHAI' },
+  { roll: '13', enrollment: '25SOEIT13011', class: '6IT-F', name: 'UNJIYA MEET ALPESHBHAI' },
+  { roll: '14', enrollment: '25SOEIT13012', class: '6IT-F', name: 'VADHAVANA ISHITKUMAR RUPESHB' }
+];
+
+window.SEM6_STUDENTS.push(...window.SEM6_STUDENTS_F);
+
 window.DOTNET_CE_ROLLS = new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
 window.DOTNET_IT_ROLLS = new Set([1, 2, 4, 5, 8, 10, 11, 12, 13, 14, 15, 16, 17]);
 window.DOTNET_CEA_ROLLS = new Set([1, 2, 4, 6, 7, 9, 12, 18, 21, 24, 26, 31, 40, 41, 42, 43]);
 window.DOTNET_ITA_ROLLS = new Set([2, 3, 4, 5, 8, 10, 11, 12, 13, 15]);
 window.ECSD_CEA_ROLLS = new Set([2, 14]);
+window.DOTNET_CEF_ROLLS = new Set([4, 6, 7, 9, 12, 13, 16, 19, 21, 22, 23, 24, 25, 26, 27, 28]);
+window.DOTNET_ITF_ROLLS = new Set([1, 3, 6, 7, 8, 9, 10, 11, 13, 14]);
 
 window.SEM6_STUDENTS.forEach((st) => {
   const r = parseInt(st.roll, 10);
@@ -158,5 +210,11 @@ window.SEM6_STUDENTS.forEach((st) => {
   } else if (st.class === '6IT-A') {
     st.batch = 'Product Design';
     st.elective = window.DOTNET_ITA_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  } else if (st.class === '6CE-F') {
+    st.batch = 'Product Design';
+    st.elective = window.DOTNET_CEF_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  } else if (st.class === '6IT-F') {
+    st.batch = 'Product Design';
+    st.elective = window.DOTNET_ITF_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
   }
 });

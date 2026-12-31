@@ -80,7 +80,7 @@
   window.isClassInPortalScope = function (cls) {
     const scope = window.getPortalDivisionScope();
     const c = String(cls || '');
-    if (scope === '6F') return c === '6CE-F' || c === '6AIML/DS-F';
+    if (scope === '6F') return c === '6CE-F' || c === '6IT-F' || c === '6AIML/DS-F';
     if (scope === '6A') return c === '6CE-A' || c === '6IT-A';
     return !c.endsWith('-A') && !c.endsWith('-F') && c !== '6AIML/DS-F';
   };

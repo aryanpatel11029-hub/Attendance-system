@@ -20,6 +20,7 @@ function getStudentBatch(cls, rollNo) {
       : 'Product Design';
   }
   if (cls === '6IT-A') return 'Product Design';
+  if (cls === '6CE-F' || cls === '6IT-F') return 'Product Design';
   return '-';
 }
 
@@ -32,6 +33,12 @@ function getStudentElective(cls, rollNo) {
   }
   if (cls === '6IT-A' && !Number.isNaN(r) && window.DOTNET_ITA_ROLLS) {
     return window.DOTNET_ITA_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  }
+  if (cls === '6CE-F' && !Number.isNaN(r) && window.DOTNET_CEF_ROLLS) {
+    return window.DOTNET_CEF_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  }
+  if (cls === '6IT-F' && !Number.isNaN(r) && window.DOTNET_ITF_ROLLS) {
+    return window.DOTNET_ITF_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
   }
   return '-';
 }
@@ -67,11 +74,13 @@ function getStudents() {
     if (saved) {
       list = JSON.parse(saved);
       const existingKeys = new Set(list.map((s) => `${s.class}::${s.roll_no}`));
-      const missingDivA = SEM6_DEFAULT_ROWS.filter(
-        (s) => (s.class === '6CE-A' || s.class === '6IT-A') && !existingKeys.has(`${s.class}::${s.roll_no}`)
+      const missingDivRows = SEM6_DEFAULT_ROWS.filter(
+        (s) =>
+          (s.class === '6CE-A' || s.class === '6IT-A' || s.class === '6CE-F' || s.class === '6IT-F') &&
+          !existingKeys.has(`${s.class}::${s.roll_no}`)
       );
-      if (missingDivA.length > 0) {
-        list = [...list, ...missingDivA];
+      if (missingDivRows.length > 0) {
+        list = [...list, ...missingDivRows];
         localStorage.setItem('portal_students_v2', JSON.stringify(list));
       }
     }
@@ -137,7 +146,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalClassEl = document.getElementById('modalClass');
   if (modalClassEl) {
     if (divScope === '6F') {
-      modalClassEl.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
+      modalClassEl.innerHTML = `
+        <option value="6CE-F">6CE-F (Sem 6 - Even)</option>
+        <option value="6IT-F">6IT-F (Sem 6 - Even)</option>
+      `;
     } else if (divScope === '6A') {
       modalClassEl.innerHTML = `
         <option value="6CE-A">6CE-A (Sem 6 - Even)</option>
@@ -175,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function syncStudentClassOptions() {
     if (!semSelect || !classSelect) return;
     if (divScope === '6F') {
-      classSelect.innerHTML = '<option value="All">All Classes (6 Div-F)</option><option value="6CE-F">6CE-F</option>';
+      classSelect.innerHTML = '<option value="All">All Classes (6 Div-F)</option><option value="6CE-F">6CE-F</option><option value="6IT-F">6IT-F</option>';
       return;
     }
     if (divScope === '6A') {

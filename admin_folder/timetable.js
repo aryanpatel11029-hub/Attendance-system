@@ -245,8 +245,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function populateClasses(preferredClass) {
     if (!semesterSelect || !classSelect) return;
     if (divScope === '6F') {
-      classSelect.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
-      classSelect.value = '6CE-F';
+      classSelect.innerHTML = `
+        <option value="6CE-F">6CE-F (6AIML/DS-F)</option>
+        <option value="6IT-F">6IT-F (6AIML/DS-F)</option>
+      `;
+      classSelect.value = preferredClass === '6IT-F' ? '6IT-F' : '6CE-F';
       return;
     }
     if (divScope === '6A') {
@@ -340,7 +343,7 @@ function renderTimetable() {
     if (pdfDateEl) pdfDateEl.textContent = `(Uploaded ${uploadedMeta.uploadedAt})`;
   } else {
     if (pdfNameEl) {
-      if (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F') {
+      if (selectedClass === '6CE-F' || selectedClass === '6IT-F' || selectedClass === '6AIML/DS-F') {
         pdfNameEl.textContent = '6CE-F.pdf';
       } else if (selectedClass === '6CE-A' || selectedClass === '6IT-A') {
         pdfNameEl.textContent = '6CE_IT-A.pdf';
@@ -364,7 +367,7 @@ function renderTimetable() {
       downloadSqlLink.href = URL.createObjectURL(blob);
       downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
     } else {
-      const sqlFile = (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F')
+      const sqlFile = (selectedClass === '6CE-F' || selectedClass === '6IT-F' || selectedClass === '6AIML/DS-F')
         ? '6CE-F_timetable.sql'
         : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
           ? '6CE-A_timetable.sql'
@@ -374,7 +377,7 @@ function renderTimetable() {
     }
   }
 
-  const schedule = (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F')
+  const schedule = (selectedClass === '6CE-F' || selectedClass === '6IT-F' || selectedClass === '6AIML/DS-F')
     ? CURRICULUM_DATA['6AIML/DS-F']
     : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
       ? CURRICULUM_DATA['6CE/IT-A']
