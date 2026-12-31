@@ -143,6 +143,54 @@ function getPdBatchLabel(cls, roll) {
   return '';
 }
 
+function getEligibleStudentsForSelection(cls) {
+  let baseList = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem('portal_students_v2') || 'null');
+    if (Array.isArray(saved) && saved.length > 0) {
+      baseList = saved.map((s) => ({
+        class: s.class,
+        roll: String(s.roll_no ?? s.roll ?? ''),
+        name: s.name
+      }));
+    }
+  } catch (e) {
+    baseList = [];
+  }
+  if (baseList.length === 0 && Array.isArray(window.SEM6_STUDENTS)) {
+    baseList = window.SEM6_STUDENTS.map((s) => ({
+      class: s.class,
+      roll: String(s.roll),
+      name: s.name
+    }));
+  }
+
+  if (cls === 'PD Batch 1') {
+    return baseList.filter((s) => s.class === '6CE-B' && getPdBatchLabel(s.class, s.roll) === 'PD Batch 1');
+  }
+  if (cls === 'PD Batch 2') {
+    return baseList.filter((s) => (s.class === '6CE-B' || s.class === '6IT-B') && getPdBatchLabel(s.class, s.roll) === 'PD Batch 2');
+  }
+  if (cls.startsWith('.NET - ')) {
+    const targetCls = cls.replace('.NET - ', '');
+    return baseList.filter((s) => s.class === targetCls && getElectiveLabel(targetCls, s.roll) === '.NET');
+  }
+  if (cls.startsWith('ADV. JAVA - ')) {
+    const targetCls = cls.replace('ADV. JAVA - ', '');
+    return baseList.filter((s) => s.class === targetCls && getElectiveLabel(targetCls, s.roll) === 'ADV. JAVA');
+  }
+
+  const direct = baseList.filter((s) => s.class === cls);
+  if (direct.length > 0) return direct;
+
+  if (STUDENT_LOOKUP[cls]) {
+    return Object.entries(STUDENT_LOOKUP[cls])
+      .filter(([k]) => /^\d+$/.test(k) || !k.includes('SOE'))
+      .map(([roll, name]) => ({ class: cls, roll, name }));
+  }
+  return [];
+}
+
 function getElectiveLabel(cls, roll) {
   const r = parseInt(roll, 10);
   const ceSet = window.DOTNET_CE_ROLLS || new Set([4, 8, 11, 12, 13, 14, 15, 16, 19, 21, 23, 24, 26, 29, 33, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49]);
@@ -556,11 +604,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
+      let autoAbsentCount = 0;
+      if (status === 'Present') {
+        const presentSet = new Set(rolls.map((r) => String(r).trim()));
+        const eligible = getEligibleStudentsForSelection(cls);
+        eligible.forEach((st) => {
+          const rStr = String(st.roll).trim();
+          if (!rStr || presentSet.has(rStr)) return;
+
+          records = records.filter(
+            (rec) => !(rec.class === st.class && rec.lecture === lectureStr && String(rec.roll) === rStr && rec.status === 'Present' && rec.date === attDate)
+          );
+          const alreadyAbsent = records.some(
+            (rec) => rec.class === st.class && rec.lecture === lectureStr && String(rec.roll) === rStr && rec.status === 'Absent' && rec.date === attDate
+          );
+          if (!alreadyAbsent) {
+            records.unshift({
+              id: Date.now() + Math.floor(Math.random() * 100000),
+              class: st.class,
+              status: 'Absent',
+              date: attDate,
+              lecture: lectureStr,
+              roll: rStr,
+              name: st.name || resolveStudentName(st.class, rStr)
+            });
+            autoAbsentCount++;
+          }
+        });
+      }
+
       saveRecords(records);
       renderAll();
       document.getElementById('rollNosInput').value = '';
       if (skippedElective.length > 0) {
-        showAlert(`${addedCount} student(s) marked as ${status}. Skipped (not in ${cls}): ${skippedElective.join(', ')}`, addedCount > 0);
+        showAlert(`${addedCount} student(s) marked as ${status}${autoAbsentCount > 0 ? `, ${autoAbsentCount} auto-marked Absent` : ''}. Skipped (not in ${cls}): ${skippedElective.join(', ')}`, addedCount > 0);
+      } else if (status === 'Present' && autoAbsentCount > 0) {
+        showAlert(`${addedCount} student(s) marked Present and ${autoAbsentCount} remaining student(s) automatically marked Absent for ${attDate}.`, true);
       } else {
         showAlert(`${addedCount} student(s) marked as ${status} for ${attDate} successfully.`, true);
       }
