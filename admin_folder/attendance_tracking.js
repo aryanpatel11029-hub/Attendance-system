@@ -450,6 +450,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <option value="" disabled selected>Select Class</option>
         <option value="6CE-F">6CE-F</option>
         <option value="6IT-F">6IT-F</option>
+        <option value=".NET - 6CE-F">.NET — 6CE-F</option>
+        <option value=".NET - 6IT-F">.NET — 6IT-F</option>
+        <option value="ADV. JAVA - 6CE-F">ADV. JAVA — 6CE-F</option>
+        <option value="ADV. JAVA - 6IT-F">ADV. JAVA — 6IT-F</option>
       `;
       return;
     }
@@ -458,6 +462,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <option value="" disabled selected>Select Class</option>
         <option value="6CE-A">6CE-A</option>
         <option value="6IT-A">6IT-A</option>
+        <option value=".NET - 6CE-A">.NET — 6CE-A</option>
+        <option value=".NET - 6IT-A">.NET — 6IT-A</option>
+        <option value="ADV. JAVA - 6CE-A">ADV. JAVA — 6CE-A</option>
+        <option value="ADV. JAVA - 6IT-A">ADV. JAVA — 6IT-A</option>
       `;
       return;
     }
@@ -504,20 +512,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
       rolls.forEach((roll) => {
         let targetClass = cls;
-        if (cls === 'PD Batch 1' || cls === '.NET - 6CE-B' || cls === 'ADV. JAVA - 6CE-B') {
+        if (cls.startsWith('.NET - ') || cls.startsWith('ADV. JAVA - ')) {
+          targetClass = cls.replace(/^(\.NET|ADV\. JAVA) - /, '');
+        } else if (cls === 'PD Batch 1') {
           targetClass = '6CE-B';
-        } else if (cls === '.NET - 6IT-B' || cls === 'ADV. JAVA - 6IT-B') {
-          targetClass = '6IT-B';
         } else if (cls === 'PD Batch 2') {
           const rNum = parseInt(roll, 10);
           targetClass = !Number.isNaN(rNum) && rNum >= 36 && rNum <= 50 ? '6CE-B' : '6IT-B';
         }
 
-        if ((cls === '.NET - 6CE-B' || cls === '.NET - 6IT-B') && getElectiveLabel(targetClass, roll) !== '.NET') {
+        if (cls.startsWith('.NET - ') && getElectiveLabel(targetClass, roll) !== '.NET') {
           skippedElective.push(roll);
           return;
         }
-        if ((cls === 'ADV. JAVA - 6CE-B' || cls === 'ADV. JAVA - 6IT-B') && getElectiveLabel(targetClass, roll) !== 'ADV. JAVA') {
+        if (cls.startsWith('ADV. JAVA - ') && getElectiveLabel(targetClass, roll) !== 'ADV. JAVA') {
           skippedElective.push(roll);
           return;
         }
