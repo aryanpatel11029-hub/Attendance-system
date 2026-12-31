@@ -161,7 +161,13 @@ document.addEventListener('DOMContentLoaded', () => {
         '<optgroup label="Odd Semesters (1, 3, 5, 7)">' +
         [1, 3, 5, 7].map((s) => `<option value="${s}CE-B">${s}CE-B (Sem ${s} - Odd)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Odd)</option>`).join('') +
         '</optgroup><optgroup label="Even Semesters (2, 4, 6, 8)">' +
-        [2, 4, 6, 8].map((s) => `<option value="${s}CE-B"${s === 6 ? ' selected' : ''}>${s}CE-B (Sem ${s} - Even)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Even)</option>`).join('') +
+        [2, 4, 6, 8].map((s) => {
+          const base = `<option value="${s}CE-B"${s === 6 ? ' selected' : ''}>${s}CE-B (Sem ${s} - Even)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Even)</option>`;
+          if (s === 6) {
+            return base + `<option value="6CE-A">6CE-A (Sem 6 - Div A)</option><option value="6IT-A">6IT-A (Sem 6 - Div A)</option><option value="6CE-F">6CE-F (Sem 6 - Div F)</option><option value="6IT-F">6IT-F (Sem 6 - Div F)</option>`;
+          }
+          return base;
+        }).join('') +
         '</optgroup>';
     }
   }
@@ -208,10 +214,13 @@ document.addEventListener('DOMContentLoaded', () => {
     classSelect.innerHTML =
       '<option value="All">All Classes</option>' +
       sems
-        .map(
-          (s) =>
-            `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`
-        )
+        .map((s) => {
+          const base = `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`;
+          if (s === 6) {
+            return base + `<option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option><option value="6CE-F">6CE-F</option><option value="6IT-F">6IT-F</option>`;
+          }
+          return base;
+        })
         .join('');
   }
 

@@ -318,6 +318,12 @@ document.addEventListener('DOMContentLoaded', () => {
     filterClass.innerHTML = `
       <option value="${sem}CE-B">${sem}CE-B</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
+      ${sem === '6' ? `
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+        <option value="6CE-F">6CE-F</option>
+        <option value="6IT-F">6IT-F</option>
+      ` : ''}
     `;
     filterClass.value = `${sem}CE-B`;
     syncAdminSubjectsAndSlots();

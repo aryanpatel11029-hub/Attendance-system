@@ -263,13 +263,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const semNum = semesterSelect.value || '5';
     const ceB = `${semNum}CE-B`;
     const itB = `${semNum}IT-B`;
-    const extraSem6 = semNum === '6' ? '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>' : '';
+    const extraSem6 = semNum === '6'
+      ? '<option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option><option value="6CE-F">6CE-F (6AIML/DS-F)</option><option value="6IT-F">6IT-F (6AIML/DS-F)</option>'
+      : '';
     classSelect.innerHTML = `
       <option value="${ceB}">${ceB}</option>
       <option value="${itB}">${itB}</option>
       ${extraSem6}
     `;
-    classSelect.value = (semNum === '6' && preferredClass === '6CE-F') ? '6CE-F' : (preferredClass === itB ? itB : ceB);
+    const validSem6Extras = ['6CE-A', '6IT-A', '6CE-F', '6IT-F'];
+    classSelect.value = (semNum === '6' && validSem6Extras.includes(preferredClass))
+      ? preferredClass
+      : (preferredClass === itB ? itB : ceB);
   }
 
   const params = new URLSearchParams(window.location.search);

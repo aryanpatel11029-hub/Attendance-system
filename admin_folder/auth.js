@@ -78,6 +78,7 @@
   };
 
   window.isClassInPortalScope = function (cls) {
+    if (portalRole === 'admin') return true;
     const scope = window.getPortalDivisionScope();
     const c = String(cls || '');
     if (scope === '6F') return c === '6CE-F' || c === '6IT-F' || c === '6AIML/DS-F';

@@ -523,12 +523,24 @@ document.addEventListener('DOMContentLoaded', () => {
       <option value="${sem}CE-B">${sem}CE-B</option>
       <option value="${sem}IT-B">${sem}IT-B</option>
       ${sem === '6' ? `
+        <option value="6CE-A">6CE-A</option>
+        <option value="6IT-A">6IT-A</option>
+        <option value="6CE-F">6CE-F</option>
+        <option value="6IT-F">6IT-F</option>
         <option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option>
         <option value="PD Batch 2">PD Batch 2 (6CE-B: 36-50 &amp; 6IT-B: 1-17)</option>
         <option value=".NET - 6CE-B">.NET — 6CE-B</option>
         <option value=".NET - 6IT-B">.NET — 6IT-B</option>
         <option value="ADV. JAVA - 6CE-B">ADV. JAVA — 6CE-B</option>
         <option value="ADV. JAVA - 6IT-B">ADV. JAVA — 6IT-B</option>
+        <option value=".NET - 6CE-A">.NET — 6CE-A</option>
+        <option value=".NET - 6IT-A">.NET — 6IT-A</option>
+        <option value="ADV. JAVA - 6CE-A">ADV. JAVA — 6CE-A</option>
+        <option value="ADV. JAVA - 6IT-A">ADV. JAVA — 6IT-A</option>
+        <option value=".NET - 6CE-F">.NET — 6CE-F</option>
+        <option value=".NET - 6IT-F">.NET — 6IT-F</option>
+        <option value="ADV. JAVA - 6CE-F">ADV. JAVA — 6CE-F</option>
+        <option value="ADV. JAVA - 6IT-F">ADV. JAVA — 6IT-F</option>
       ` : ''}
     `;
   }
