@@ -137,6 +137,47 @@ document.addEventListener('DOMContentLoaded', () => {
       const password = passwordInput.value;
       const remember = document.getElementById('rememberMe')?.checked;
 
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try {
+          const persistence = remember
+            ? firebase.auth.Auth.Persistence.LOCAL
+            : firebase.auth.Auth.Persistence.SESSION;
+          await firebase.auth().setPersistence(persistence);
+          const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+          const signedEmail = String(cred.user?.email || email).toLowerCase();
+          const divisionScope = typeof window.getDivisionScopeForEmail === 'function'
+            ? window.getDivisionScopeForEmail(signedEmail)
+            : (signedEmail === 'tirthsanyaja007@gmail.com' ? '6A' : 'B');
+          const sessionPayload = JSON.stringify({
+            user: signedEmail,
+            divisionScope,
+            provider: 'firebase',
+            loggedInAt: Date.now()
+          });
+          sessionStorage.setItem('portal_auth_user', sessionPayload);
+          if (remember) {
+            localStorage.setItem('portal_auth_user', sessionPayload);
+          } else {
+            localStorage.removeItem('portal_auth_user');
+          }
+          window.location.replace('index.html');
+          return;
+        } catch (err) {
+          const code = err?.code || '';
+          if (
+            code === 'auth/invalid-credential' ||
+            code === 'auth/wrong-password' ||
+            code === 'auth/user-not-found' ||
+            code === 'auth/invalid-email'
+          ) {
+            showError('Invalid Email ID or Password. Please try again.');
+          } else {
+            showError(err?.message || 'Sign in failed. Please try again.');
+          }
+          return;
+        }
+      }
+
       const [emailHash, enteredHash] = await Promise.all([sha256Hex(email), sha256Hex(password)]);
       const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 
@@ -159,12 +200,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Step 1: Verify Email ID & Send OTP
+  // Step 1: Verify Email ID & Send Reset Email / OTP
   if (step1Form) {
     step1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
       clearAlerts();
       const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try {
+          await firebase.auth().sendPasswordResetEmail(email);
+          step1Form.reset();
+          forgotPipeline.style.display = 'none';
+          loginForm.style.display = 'flex';
+          showSuccess(`Password reset email sent to ${email}. Check your inbox/spam folder and follow the link.`);
+        } catch (err) {
+          const code = err?.code || '';
+          if (code === 'auth/user-not-found' || code === 'auth/invalid-email') {
+            showError('No Firebase account found for this Email ID.');
+          } else {
+            showError(err?.message || 'Could not send password reset email.');
+          }
+        }
+        return;
+      }
+
       const emailHash = await sha256Hex(email);
       const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 

@@ -262,6 +262,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        const fbUser = firebase.auth().currentUser;
+        if (!fbUser) {
+          showPwMsg('Firebase session expired. Please sign out and sign in again.', false);
+          return;
+        }
+        try {
+          const cred = firebase.auth.EmailAuthProvider.credential(fbUser.email, currentPw);
+          await fbUser.reauthenticateWithCredential(cred);
+          await fbUser.updatePassword(newPw);
+          pwForm.reset();
+          showPwMsg('Password updated in Firebase successfully!', true);
+        } catch (err) {
+          const code = err?.code || '';
+          if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+            showPwMsg('Current password is incorrect.', false);
+          } else {
+            showPwMsg(err?.message || 'Failed to update password.', false);
+          }
+        }
+        return;
+      }
+
       const expectedHash =
         localStorage.getItem(`portal_pw_hash_${emailHash}`) ||
         (divScope === 'B' ? localStorage.getItem('portal_pw_hash_override') : null) ||
@@ -304,10 +327,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Reset Password to Default
+  // Reset Password (Firebase email or local default)
   const resetDefaultBtn = document.getElementById('resetDefaultPwBtn');
   if (resetDefaultBtn) {
-    resetDefaultBtn.addEventListener('click', () => {
+    resetDefaultBtn.addEventListener('click', async () => {
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try {
+          await firebase.auth().sendPasswordResetEmail(userEmail);
+          showPwMsg(`Password reset email sent to ${userEmail}.`, true);
+        } catch (err) {
+          showPwMsg(err?.message || 'Could not send reset email.', false);
+        }
+        return;
+      }
       localStorage.removeItem(`portal_pw_hash_${emailHash}`);
       if (divScope === 'B') localStorage.removeItem('portal_pw_hash_override');
       showPwMsg('Password reset to your default account password.', true);
@@ -317,7 +349,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Sign Out
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
+    logoutBtn.addEventListener('click', async () => {
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        try { await firebase.auth().signOut(); } catch (e) {}
+      }
       sessionStorage.removeItem('portal_auth_user');
       localStorage.removeItem('portal_auth_user');
       window.location.replace('../login.html');
