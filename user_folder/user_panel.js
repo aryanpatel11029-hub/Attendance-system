@@ -45,9 +45,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const userEmail = String(authData.user || 'aryanpatel11029@gmail.com').toLowerCase();
+  const userRole = typeof window.getPortalUserRole === 'function'
+    ? window.getPortalUserRole()
+    : (authData.role === 'user' || userEmail === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin');
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const scopeLabel = divScope === '6A' ? 'Sem 6 — Division A' : 'Division B (Sem 1–8)';
   const initials = divScope === '6A' ? 'TA' : 'AP';
+
+  if (userRole === 'user') {
+    document.querySelectorAll('.nav-links a').forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      if (href.includes('../index.html') || href.includes('../admin_folder/')) {
+        link.closest('li')?.remove();
+      }
+    });
+    document.querySelectorAll('.quick-btn-row a').forEach((btn) => {
+      const href = btn.getAttribute('href') || '';
+      if (href.includes('../admin_folder/')) {
+        btn.remove();
+      }
+    });
+    const roleTextEl = document.getElementById('profileRoleText');
+    if (roleTextEl) roleTextEl.textContent = 'Portal User (Read-Only Access)';
+  }
 
   document.getElementById('headerAvatar').textContent = initials;
   document.getElementById('profileAvatarLg').textContent = initials;

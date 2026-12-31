@@ -61,7 +61,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const existingAuth = JSON.parse(existingAuthRaw) || {};
       const exp = Number(existingAuth.expiresAt) || (existingAuth.loggedInAt ? Number(existingAuth.loggedInAt) + SESSION_DURATION_MS : 0);
       if (existingAuth.user && exp && Date.now() < exp) {
-        window.location.replace('index.html');
+        const isUser = existingAuth.role === 'user' || String(existingAuth.user).toLowerCase() === 'tirthsanyaja007@gmail.com';
+        window.location.replace(isUser ? 'user_folder/user_panel.html' : 'index.html');
         return;
       }
     } catch (e) {}
@@ -159,9 +160,13 @@ document.addEventListener('DOMContentLoaded', () => {
           const divisionScope = typeof window.getDivisionScopeForEmail === 'function'
             ? window.getDivisionScopeForEmail(signedEmail)
             : (signedEmail === 'tirthsanyaja007@gmail.com' ? '6A' : 'B');
+          const role = typeof window.getPortalRoleForEmail === 'function'
+            ? window.getPortalRoleForEmail(signedEmail)
+            : (signedEmail === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin');
           const nowMs = Date.now();
           const sessionPayload = JSON.stringify({
             user: signedEmail,
+            role,
             divisionScope,
             provider: 'firebase',
             loggedInAt: nowMs,
@@ -173,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else {
             localStorage.removeItem('portal_auth_user');
           }
-          window.location.replace('index.html');
+          window.location.replace(role === 'user' ? 'user_folder/user_panel.html' : 'index.html');
           return;
         } catch (err) {
           const code = err?.code || '';
@@ -195,9 +200,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 
       if (matchedUser && enteredHash === getExpectedPasswordHash(matchedUser)) {
+        const role = matchedUser.divisionScope === '6A' ? 'user' : 'admin';
         const nowMs = Date.now();
         const sessionPayload = JSON.stringify({
           user: email,
+          role,
           divisionScope: matchedUser.divisionScope,
           loggedInAt: nowMs,
           expiresAt: nowMs + SESSION_DURATION_MS
@@ -208,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           localStorage.removeItem('portal_auth_user');
         }
-        window.location.replace('index.html');
+        window.location.replace(role === 'user' ? 'user_folder/user_panel.html' : 'index.html');
       } else {
         showError('Invalid Email ID or Password. Please try again.');
       }

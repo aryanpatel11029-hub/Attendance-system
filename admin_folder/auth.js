@@ -42,6 +42,21 @@
     window.location.replace(loginPath);
   }, remainingMs);
 
+  const isUserRole =
+    authData.role === 'user' ||
+    String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com';
+  const portalRole = isUserRole ? 'user' : 'admin';
+
+  if (portalRole === 'user' && !window.location.pathname.includes('/user_folder/')) {
+    const userPanelPath = isInSubFolder ? '../user_folder/user_panel.html' : 'user_folder/user_panel.html';
+    window.location.replace(userPanelPath);
+    return;
+  }
+
+  window.getPortalUserRole = function () {
+    return portalRole;
+  };
+
   window.getPortalDivisionScope = function () {
     if (authData.divisionScope === '6A' || String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com') {
       return '6A';

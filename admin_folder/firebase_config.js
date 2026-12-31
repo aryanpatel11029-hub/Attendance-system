@@ -15,3 +15,7 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
 window.getDivisionScopeForEmail = function (email) {
   return String(email || '').trim().toLowerCase() === 'tirthsanyaja007@gmail.com' ? '6A' : 'B';
 };
+
+window.getPortalRoleForEmail = function (email) {
+  return String(email || '').trim().toLowerCase() === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin';
+};
