@@ -47,7 +47,7 @@
     String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com';
   const portalRole = isUserRole ? 'user' : 'admin';
 
-  const adminOnlyPages = ['attendance_admin.html', 'timetable_upload.html'];
+  const adminOnlyPages = ['timetable_upload.html'];
   const currentPath = window.location.pathname.toLowerCase();
   if (portalRole === 'user' && adminOnlyPages.some((p) => currentPath.includes(p))) {
     const userPanelPath = isInSubFolder ? '../user_folder/user_panel.html' : 'user_folder/user_panel.html';
