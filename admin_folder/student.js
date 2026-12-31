@@ -14,6 +14,12 @@ function getStudentBatch(cls, rollNo) {
   const r = parseInt(rollNo, 10);
   if (cls === '6CE-B' && !Number.isNaN(r)) return r <= 35 ? 'PD Batch 1' : 'PD Batch 2';
   if (cls === '6IT-B') return 'PD Batch 2';
+  if (cls === '6CE-A' && !Number.isNaN(r)) {
+    return window.ECSD_CEA_ROLLS && window.ECSD_CEA_ROLLS.has(r)
+      ? 'Energy Conservation and Sustainable Development'
+      : 'Product Design';
+  }
+  if (cls === '6IT-A') return 'Product Design';
   return '-';
 }
 
@@ -21,6 +27,12 @@ function getStudentElective(cls, rollNo) {
   const r = parseInt(rollNo, 10);
   if (cls === '6CE-B' && !Number.isNaN(r)) return DOTNET_CE_SET.has(r) ? '.NET' : 'ADV. JAVA';
   if (cls === '6IT-B' && !Number.isNaN(r)) return DOTNET_IT_SET.has(r) ? '.NET' : 'ADV. JAVA';
+  if (cls === '6CE-A' && !Number.isNaN(r) && window.DOTNET_CEA_ROLLS) {
+    return window.DOTNET_CEA_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  }
+  if (cls === '6IT-A' && !Number.isNaN(r) && window.DOTNET_ITA_ROLLS) {
+    return window.DOTNET_ITA_ROLLS.has(r) ? '.NET' : 'ADV. JAVA';
+  }
   return '-';
 }
 
@@ -52,7 +64,17 @@ function getStudents() {
   let list = DEFAULT_STUDENTS_DATA;
   try {
     const saved = localStorage.getItem('portal_students_v2');
-    if (saved) list = JSON.parse(saved);
+    if (saved) {
+      list = JSON.parse(saved);
+      const existingKeys = new Set(list.map((s) => `${s.class}::${s.roll_no}`));
+      const missingDivA = SEM6_DEFAULT_ROWS.filter(
+        (s) => (s.class === '6CE-A' || s.class === '6IT-A') && !existingKeys.has(`${s.class}::${s.roll_no}`)
+      );
+      if (missingDivA.length > 0) {
+        list = [...list, ...missingDivA];
+        localStorage.setItem('portal_students_v2', JSON.stringify(list));
+      }
+    }
   } catch (e) {
     console.error(e);
   }
