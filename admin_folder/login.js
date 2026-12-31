@@ -48,14 +48,25 @@ function generateSixDigitOtp() {
   return String(100000 + (arr[0] % 900000));
 }
 
+const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 hours per user session
+
 document.addEventListener('DOMContentLoaded', () => {
   if (typeof lucide !== 'undefined') {
     lucide.createIcons();
   }
 
-  if (sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user')) {
-    window.location.replace('index.html');
-    return;
+  const existingAuthRaw = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
+  if (existingAuthRaw) {
+    try {
+      const existingAuth = JSON.parse(existingAuthRaw) || {};
+      const exp = Number(existingAuth.expiresAt) || (existingAuth.loggedInAt ? Number(existingAuth.loggedInAt) + SESSION_DURATION_MS : 0);
+      if (existingAuth.user && exp && Date.now() < exp) {
+        window.location.replace('index.html');
+        return;
+      }
+    } catch (e) {}
+    sessionStorage.removeItem('portal_auth_user');
+    localStorage.removeItem('portal_auth_user');
   }
 
   const togglePwBtn = document.getElementById('togglePwBtn');
@@ -148,11 +159,13 @@ document.addEventListener('DOMContentLoaded', () => {
           const divisionScope = typeof window.getDivisionScopeForEmail === 'function'
             ? window.getDivisionScopeForEmail(signedEmail)
             : (signedEmail === 'tirthsanyaja007@gmail.com' ? '6A' : 'B');
+          const nowMs = Date.now();
           const sessionPayload = JSON.stringify({
             user: signedEmail,
             divisionScope,
             provider: 'firebase',
-            loggedInAt: Date.now()
+            loggedInAt: nowMs,
+            expiresAt: nowMs + SESSION_DURATION_MS
           });
           sessionStorage.setItem('portal_auth_user', sessionPayload);
           if (remember) {
@@ -182,10 +195,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const matchedUser = PORTAL_USERS.find((u) => u.emailHash === emailHash);
 
       if (matchedUser && enteredHash === getExpectedPasswordHash(matchedUser)) {
+        const nowMs = Date.now();
         const sessionPayload = JSON.stringify({
           user: email,
           divisionScope: matchedUser.divisionScope,
-          loggedInAt: Date.now()
+          loggedInAt: nowMs,
+          expiresAt: nowMs + SESSION_DURATION_MS
         });
         sessionStorage.setItem('portal_auth_user', sessionPayload);
         if (remember) {

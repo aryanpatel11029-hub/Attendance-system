@@ -1,8 +1,14 @@
 (function () {
+  const SESSION_DURATION_MS = 8 * 60 * 60 * 1000; // 8 hours per user session
   const isInSubFolder =
     window.location.pathname.includes('/admin_folder/') ||
     window.location.pathname.includes('/user_folder/');
   const loginPath = isInSubFolder ? '../login.html' : 'login.html';
+
+  function clearPortalSession() {
+    sessionStorage.removeItem('portal_auth_user');
+    localStorage.removeItem('portal_auth_user');
+  }
 
   const authRaw = sessionStorage.getItem('portal_auth_user') || localStorage.getItem('portal_auth_user');
   if (!authRaw) {
@@ -17,6 +23,25 @@
     authData = {};
   }
 
+  const expiresAt = Number(authData.expiresAt) || (authData.loggedInAt ? Number(authData.loggedInAt) + SESSION_DURATION_MS : 0);
+  if (!authData.user || !expiresAt || Date.now() >= expiresAt) {
+    clearPortalSession();
+    if (typeof firebase !== 'undefined' && firebase.auth) {
+      try { firebase.auth().signOut(); } catch (e) {}
+    }
+    window.location.replace(loginPath);
+    return;
+  }
+
+  const remainingMs = expiresAt - Date.now();
+  setTimeout(() => {
+    clearPortalSession();
+    if (typeof firebase !== 'undefined' && firebase.auth) {
+      try { firebase.auth().signOut(); } catch (e) {}
+    }
+    window.location.replace(loginPath);
+  }, remainingMs);
+
   window.getPortalDivisionScope = function () {
     if (authData.divisionScope === '6A' || String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com') {
       return '6A';
@@ -24,13 +49,19 @@
     return 'B';
   };
 
+  window.getPortalSessionExpiresAt = function () {
+    return expiresAt;
+  };
+
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.logout-link').forEach((btn) => {
       btn.setAttribute('href', loginPath);
       btn.addEventListener('click', (e) => {
         e.preventDefault();
-        sessionStorage.removeItem('portal_auth_user');
-        localStorage.removeItem('portal_auth_user');
+        clearPortalSession();
+        if (typeof firebase !== 'undefined' && firebase.auth) {
+          try { firebase.auth().signOut(); } catch (err) {}
+        }
         window.location.replace(loginPath);
       });
     });
