@@ -276,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncAdminSemesters() {
     if (!filterSemType || !filterSem) return;
-    if (divScope === '6A') {
+    if (divScope === '6A' || divScope === '6F') {
       filterSemType.innerHTML = '<option value="Even Semester" selected>Even Semester</option>';
       filterSemType.value = 'Even Semester';
       filterSem.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
@@ -296,6 +296,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncAdminClasses() {
     if (!filterSem || !filterClass) return;
+    if (divScope === '6F') {
+      filterClass.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
+      filterClass.value = '6CE-F';
+      syncAdminSubjectsAndSlots();
+      return;
+    }
     if (divScope === '6A') {
       filterClass.innerHTML = `
         <option value="6CE-A">6CE-A</option>

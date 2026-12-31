@@ -13,9 +13,13 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
 }
 
 window.getDivisionScopeForEmail = function (email) {
-  return String(email || '').trim().toLowerCase() === 'tirthsanyaja007@gmail.com' ? '6A' : 'B';
+  const e = String(email || '').trim().toLowerCase();
+  if (e === 'tirthsanyaja007@gmail.com') return '6A';
+  if (e === 'rathorsumit501@gmail.com') return '6F';
+  return 'B';
 };
 
 window.getPortalRoleForEmail = function (email) {
-  return String(email || '').trim().toLowerCase() === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin';
+  const e = String(email || '').trim().toLowerCase();
+  return (e === 'tirthsanyaja007@gmail.com' || e === 'rathorsumit501@gmail.com') ? 'user' : 'admin';
 };

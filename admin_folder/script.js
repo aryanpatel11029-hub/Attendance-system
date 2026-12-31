@@ -160,9 +160,12 @@ function getDynamicDashboardData() {
   } catch (e) {
     students = Array.isArray(window.SEM6_STUDENTS) ? window.SEM6_STUDENTS : [];
   }
-  students = students.filter((st) =>
-    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
-  );
+  const inScopeFn = (cls) =>
+    typeof window.isClassInPortalScope === 'function'
+      ? window.isClassInPortalScope(cls)
+      : (divScope === '6F' ? cls === '6CE-F' || cls === '6AIML/DS-F' : divScope === '6A' ? cls === '6CE-A' || cls === '6IT-A' : !String(cls).endsWith('-A') && !String(cls).endsWith('-F'));
+
+  students = students.filter((st) => inScopeFn(st.class));
 
   let records = [];
   try {
@@ -170,9 +173,7 @@ function getDynamicDashboardData() {
   } catch (e) {
     records = [];
   }
-  records = records.filter((r) =>
-    divScope === '6A' ? r.class === '6CE-A' || r.class === '6IT-A' : !String(r.class).endsWith('-A')
-  );
+  records = records.filter((r) => inScopeFn(r.class));
 
   const todayYMD = getLocalTodayYMD();
   const todayRecords = records.filter((r) => r.date === todayYMD);

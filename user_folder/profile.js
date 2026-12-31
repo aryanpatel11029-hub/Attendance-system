@@ -54,20 +54,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     ? window.getPortalUserRole()
     : (authData.role === 'user' || userEmail === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin');
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
-  const scopeLabel = divScope === '6A' ? 'Sem 6 — Division A' : 'Division B (Sem 1–8)';
-  const fallbackInitials = divScope === '6A' ? 'TA' : 'AP';
+  const scopeLabel = divScope === '6F'
+    ? 'Sem 6 — Division F'
+    : divScope === '6A'
+      ? 'Sem 6 — Division A'
+      : 'Division B (Sem 1–8)';
+  const fallbackInitials = divScope === '6F' ? 'SR' : divScope === '6A' ? 'TA' : 'AP';
   const emailHash = await sha256Hex(userEmail);
   const storageKey = `portal_profile_${emailHash}`;
 
   const defaultProfile = {
-    fullName: divScope === '6A' ? 'Tirth Sanyaja' : 'Aryan Patel',
+    fullName: divScope === '6F' ? 'Sumit Rathor' : divScope === '6A' ? 'Tirth Sanyaja' : 'Aryan Patel',
     role: 'Class Representative (CR)',
     phone: '',
-    department: 'Computer Engineering / IT',
-    semester: divScope === '6A' ? 'Semester 6 (Div-A)' : 'Semester 6 (Div-B)',
-    bio: divScope === '6A'
-      ? 'Managing 6th Semester Division A attendance, timetable, and student records.'
-      : 'Managing Division B attendance, timetable, and student operations.',
+    department: divScope === '6F' ? 'AI/ML & Data Science' : 'Computer Engineering / IT',
+    semester: divScope === '6F' ? 'Semester 6 (Div-F)' : divScope === '6A' ? 'Semester 6 (Div-A)' : 'Semester 6 (Div-B)',
+    bio: divScope === '6F'
+      ? 'Managing 6th Semester Division F (6AIML/DS-F) attendance, timetable, and student records.'
+      : divScope === '6A'
+        ? 'Managing 6th Semester Division A attendance, timetable, and student records.'
+        : 'Managing Division B attendance, timetable, and student operations.',
     updatedAt: ''
   };
 
@@ -88,9 +94,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {
     students = window.SEM6_STUDENTS || [];
   }
-  const scopedStudents = students.filter((st) =>
-    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
-  );
+  const inScopeFn = (cls) =>
+    typeof window.isClassInPortalScope === 'function'
+      ? window.isClassInPortalScope(cls)
+      : (divScope === '6F' ? cls === '6CE-F' || cls === '6AIML/DS-F' : divScope === '6A' ? cls === '6CE-A' || cls === '6IT-A' : !String(cls).endsWith('-A') && !String(cls).endsWith('-F'));
+  const scopedStudents = students.filter((st) => inScopeFn(st.class));
 
   let records = [];
   try {
@@ -100,9 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const todayYMD = getLocalTodayYMD();
   const scopedAbsents = records.filter(
-    (r) =>
-      String(r.status || '').toLowerCase() !== 'present' &&
-      (divScope === '6A' ? r.class === '6CE-A' || r.class === '6IT-A' : !String(r.class || '').endsWith('-A'))
+    (r) => String(r.status || '').toLowerCase() !== 'present' && inScopeFn(r.class)
   );
   const todayScopedAbsents = scopedAbsents.filter((r) => r.date === todayYMD);
 
@@ -111,7 +117,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('infoTotalAbsents').textContent = scopedAbsents.length;
   document.getElementById('infoScope').textContent = scopeLabel;
   document.getElementById('headerUserScope').textContent = scopeLabel;
-  document.getElementById('profileScopeBadge').textContent = divScope === '6A' ? '6th Sem Div-A' : 'Division B';
+  document.getElementById('profileScopeBadge').textContent =
+    divScope === '6F' ? '6th Sem Div-F' : divScope === '6A' ? '6th Sem Div-A' : 'Division B';
   document.getElementById('infoSignedInAt').textContent = authData.loggedInAt
     ? new Date(authData.loggedInAt).toLocaleString()
     : 'Active Session';

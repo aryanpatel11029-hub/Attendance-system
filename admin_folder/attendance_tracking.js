@@ -421,7 +421,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncTrackerSemesters() {
     if (!semesterTypeSelect || !semesterSelect) return;
-    if (divScope === '6A') {
+    if (divScope === '6A' || divScope === '6F') {
       semesterTypeSelect.innerHTML = '<option value="Even Semester" selected>Even Semester (Sem 6)</option>';
       semesterTypeSelect.value = 'Even Semester';
       semesterSelect.innerHTML = '<option value="6" selected>Semester 6 (Even)</option>';
@@ -441,6 +441,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncTrackerClasses() {
     if (!semesterSelect || !classSelect) return;
+    if (divScope === '6F') {
+      classSelect.innerHTML = `
+        <option value="" disabled selected>Select Class</option>
+        <option value="6CE-F">6CE-F (6AIML/DS-F)</option>
+      `;
+      return;
+    }
     if (divScope === '6A') {
       classSelect.innerHTML = `
         <option value="" disabled selected>Select Class</option>
@@ -563,11 +570,17 @@ function clearAllRecords() {
 }
 
 function filterRecordsByScope(list) {
+  if (typeof window.isClassInPortalScope === 'function') {
+    return list.filter((r) => window.isClassInPortalScope(r.class));
+  }
   const scope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
+  if (scope === '6F') {
+    return list.filter((r) => r.class === '6CE-F' || r.class === '6AIML/DS-F');
+  }
   if (scope === '6A') {
     return list.filter((r) => r.class === '6CE-A' || r.class === '6IT-A');
   }
-  return list.filter((r) => !String(r.class).endsWith('-A'));
+  return list.filter((r) => !String(r.class).endsWith('-A') && !String(r.class).endsWith('-F'));
 }
 
 function renderAll() {
@@ -700,6 +713,47 @@ const DAILY_REPORT_SECTIONS_A = {
   ]
 };
 
+const DAILY_REPORT_SECTIONS_F = {
+  Monday: [
+    { title: 'Lectures 1, 2 — .NET (BD) / ADV. JAVA (NC)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — PD (Library) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 4 — LIBRARY', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 5 — AI/ML (Faculty: CP)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Tuesday: [
+    { title: 'Lecture 1 — AI/ML (Faculty: CP)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 2, 3 — PD (Library) / DM (VB) / EC (RKI)', lectures: ['Lecture 2', 'Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 4, 5 — React (Faculty: BP)', lectures: ['Lecture 4', 'Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Wednesday: [
+    { title: 'Lecture 1 — React (Faculty: JMK)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — .NET (PJT) / ADV. JAVA (NC)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — TOC (Faculty: MS)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' }
+  ],
+  Thursday: [
+    { title: 'Lecture 1 — AI/ML (Faculty: HS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — PD (BNK) / DM (Library) / EC (Library)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — Library', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 4 — .NET (BD) / ADV. JAVA (NC)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' }
+  ],
+  Friday: [
+    { title: 'Lecture 1 — Library', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 2 — TOC (Faculty: MS)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — PD (BNK) / DM (Library) / EC (Library)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lecture 5 — React (Faculty: JMK)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Saturday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ],
+  Sunday: [
+    { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+  ]
+};
+
 function matchesSectionFilter(row, filterType) {
   if (filterType === 'NET') return getElectiveLabel(row.class, row.roll) === '.NET';
   if (filterType === 'JAVA') return getElectiveLabel(row.class, row.roll) === 'ADV. JAVA';
@@ -722,15 +776,13 @@ function renderAbsentReport(records) {
 
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const activeDate = getLocalTodayYMD();
-  const absents = records.filter((r) => {
-    const isAbs = r.status === 'Absent' || !r.status;
-    const inScope = divScope === '6A'
-      ? (r.class === '6CE-A' || r.class === '6IT-A')
-      : !String(r.class || '').endsWith('-A');
-    return isAbs && inScope;
-  });
+  const absents = filterRecordsByScope(records).filter((r) => r.status === 'Absent' || !r.status);
   const dayName = getDayNameFromYMD(activeDate);
-  const sectionMap = divScope === '6A' ? DAILY_REPORT_SECTIONS_A : DAILY_REPORT_SECTIONS;
+  const sectionMap = divScope === '6F'
+    ? DAILY_REPORT_SECTIONS_F
+    : divScope === '6A'
+      ? DAILY_REPORT_SECTIONS_A
+      : DAILY_REPORT_SECTIONS;
   const sections = sectionMap[dayName] || sectionMap.Monday;
 
   let output = `📅 Date: ${activeDate} (${dayName})\n`;

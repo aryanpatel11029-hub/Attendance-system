@@ -136,7 +136,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const modalClassEl = document.getElementById('modalClass');
   if (modalClassEl) {
-    if (divScope === '6A') {
+    if (divScope === '6F') {
+      modalClassEl.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
+    } else if (divScope === '6A') {
       modalClassEl.innerHTML = `
         <option value="6CE-A">6CE-A (Sem 6 - Even)</option>
         <option value="6IT-A">6IT-A (Sem 6 - Even)</option>
@@ -154,8 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncStudentSemOptions() {
     if (!semTypeSelect || !semSelect) return;
-    if (divScope === '6A') {
-      semTypeSelect.innerHTML = '<option value="Even" selected>Even Sem (Sem 6)</option>';
+    if (divScope === '6A' || divScope === '6F') {
+      semTypeSelect.innerHTML = `<option value="Even" selected>Even Sem (Sem 6)</option>`;
       semTypeSelect.value = 'Even';
       semSelect.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
       semSelect.value = '6';
@@ -172,6 +174,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function syncStudentClassOptions() {
     if (!semSelect || !classSelect) return;
+    if (divScope === '6F') {
+      classSelect.innerHTML = '<option value="All">All Classes (6 Div-F)</option><option value="6CE-F">6CE-F</option>';
+      return;
+    }
     if (divScope === '6A') {
       classSelect.innerHTML = '<option value="All">All Classes (6 Div-A)</option><option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option>';
       return;
@@ -225,15 +231,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const name = document.getElementById('modalName').value.trim();
       if (!cls || !roll || !name) return;
 
-      const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
-  const students = getStudents().filter((st) =>
-    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
-  );
-      const existing = students.find((s) => s.class === cls && s.roll_no === roll);
+      const allStudents = getStudents();
+      const existing = allStudents.find((s) => s.class === cls && s.roll_no === roll);
       if (existing) {
         existing.name = name;
       } else {
-        students.push({
+        allStudents.push({
           id: Date.now(),
           roll_no: roll,
           name,
@@ -241,7 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
           attendance_pct: 100
         });
       }
-      saveStudents(students);
+      saveStudents(allStudents);
       addForm.reset();
       closeStudentModal();
       renderStudentsTable();
@@ -275,7 +278,9 @@ function deleteStudent(id, name) {
 function renderStudentsTable() {
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
   const students = getStudents().filter((st) =>
-    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
+    typeof window.isClassInPortalScope === 'function'
+      ? window.isClassInPortalScope(st.class)
+      : (divScope === '6F' ? st.class === '6CE-F' || st.class === '6AIML/DS-F' : divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A') && !String(st.class).endsWith('-F'))
   );
   const query = (document.getElementById('studentSearch')?.value || '').toLowerCase();
   const semType = document.getElementById('semTypeFilter')?.value || 'All';

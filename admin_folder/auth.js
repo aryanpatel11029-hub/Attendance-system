@@ -42,9 +42,11 @@
     window.location.replace(loginPath);
   }, remainingMs);
 
+  const authEmail = String(authData.user || '').toLowerCase();
   const isUserRole =
     authData.role === 'user' ||
-    String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com';
+    authEmail === 'tirthsanyaja007@gmail.com' ||
+    authEmail === 'rathorsumit501@gmail.com';
   const portalRole = isUserRole ? 'user' : 'admin';
 
   const adminOnlyPages = ['timetable_upload.html'];
@@ -65,10 +67,22 @@
   };
 
   window.getPortalDivisionScope = function () {
-    if (authData.divisionScope === '6A' || String(authData.user || '').toLowerCase() === 'tirthsanyaja007@gmail.com') {
+    const email = String(authData.user || '').toLowerCase();
+    if (authData.divisionScope === '6F' || email === 'rathorsumit501@gmail.com') {
+      return '6F';
+    }
+    if (authData.divisionScope === '6A' || email === 'tirthsanyaja007@gmail.com') {
       return '6A';
     }
     return 'B';
+  };
+
+  window.isClassInPortalScope = function (cls) {
+    const scope = window.getPortalDivisionScope();
+    const c = String(cls || '');
+    if (scope === '6F') return c === '6CE-F' || c === '6AIML/DS-F';
+    if (scope === '6A') return c === '6CE-A' || c === '6IT-A';
+    return !c.endsWith('-A') && !c.endsWith('-F') && c !== '6AIML/DS-F';
   };
 
   window.getPortalSessionExpiresAt = function () {

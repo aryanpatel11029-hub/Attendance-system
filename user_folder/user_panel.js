@@ -49,19 +49,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     ? window.getPortalUserRole()
     : (authData.role === 'user' || userEmail === 'tirthsanyaja007@gmail.com' ? 'user' : 'admin');
   const divScope = typeof window.getPortalDivisionScope === 'function' ? window.getPortalDivisionScope() : 'B';
-  const scopeLabel = divScope === '6A' ? 'Sem 6 — Division A' : 'Division B (Sem 1–8)';
-  const initials = divScope === '6A' ? 'TA' : 'AP';
+  const scopeLabel = divScope === '6F'
+    ? 'Sem 6 — Division F'
+    : divScope === '6A'
+      ? 'Sem 6 — Division A'
+      : 'Division B (Sem 1–8)';
+  const initials = divScope === '6F' ? 'SR' : divScope === '6A' ? 'TA' : 'AP';
 
   if (userRole === 'user') {
     const roleTextEl = document.getElementById('profileRoleText');
-    if (roleTextEl) roleTextEl.textContent = 'Division A User (Sem 6)';
+    if (roleTextEl) {
+      roleTextEl.textContent = divScope === '6F' ? 'Division F CR (Sem 6)' : 'Division A User (Sem 6)';
+    }
   }
 
   document.getElementById('headerAvatar').textContent = initials;
   document.getElementById('profileAvatarLg').textContent = initials;
   document.getElementById('headerUserName').textContent = userEmail.split('@')[0];
   document.getElementById('headerUserScope').textContent = scopeLabel;
-  document.getElementById('profileScopeBadge').textContent = divScope === '6A' ? '6th Sem Div-A' : 'Division B';
+  document.getElementById('profileScopeBadge').textContent =
+    divScope === '6F' ? '6th Sem Div-F' : divScope === '6A' ? '6th Sem Div-A' : 'Division B';
   document.getElementById('profileEmail').textContent = userEmail;
   document.getElementById('infoAssignedScope').textContent = scopeLabel;
   document.getElementById('infoSignedInAt').textContent = authData.loggedInAt
@@ -76,9 +83,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {
     students = window.SEM6_STUDENTS || [];
   }
-  const scopedStudents = students.filter((st) =>
-    divScope === '6A' ? st.class === '6CE-A' || st.class === '6IT-A' : !String(st.class).endsWith('-A')
-  );
+  const inScopeFn = (cls) =>
+    typeof window.isClassInPortalScope === 'function'
+      ? window.isClassInPortalScope(cls)
+      : (divScope === '6F' ? cls === '6CE-F' || cls === '6AIML/DS-F' : divScope === '6A' ? cls === '6CE-A' || cls === '6IT-A' : !String(cls).endsWith('-A') && !String(cls).endsWith('-F'));
+
+  const scopedStudents = students.filter((st) => inScopeFn(st.class));
   document.getElementById('infoStudentsCount').textContent = scopedStudents.length;
 
   let records = [];
@@ -89,10 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   const todayYMD = getLocalTodayYMD();
   const todayScopedAbsents = records.filter(
-    (r) =>
-      r.date === todayYMD &&
-      r.status !== 'Present' &&
-      (divScope === '6A' ? r.class === '6CE-A' || r.class === '6IT-A' : !String(r.class).endsWith('-A'))
+    (r) => r.date === todayYMD && r.status !== 'Present' && inScopeFn(r.class)
   );
   document.getElementById('infoTodayAbsents').textContent = todayScopedAbsents.length;
 
@@ -109,10 +116,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const scopedAbsentRecords = records
     .filter((r) => {
       const isAbsent = String(r.status || '').toLowerCase() !== 'present';
-      const inScope = divScope === '6A'
-        ? r.class === '6CE-A' || r.class === '6IT-A'
-        : !String(r.class || '').endsWith('-A');
-      return isAbsent && inScope;
+      return isAbsent && inScopeFn(r.class);
     })
     .sort((a, b) => {
       const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));

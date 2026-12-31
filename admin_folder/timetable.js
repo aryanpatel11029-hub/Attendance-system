@@ -223,14 +223,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function populateSemesters(isOdd, preferredSem) {
     if (!semesterSelect) return;
-    if (divScope === '6A') {
+    if (divScope === '6A' || divScope === '6F') {
       if (semesterTypeSelect) {
         semesterTypeSelect.innerHTML = '<option value="Even Semester" selected>Even Semester</option>';
         semesterTypeSelect.value = 'Even Semester';
       }
       semesterSelect.innerHTML = '<option value="6" selected>Sem 6 (Even)</option>';
       semesterSelect.value = '6';
-      populateClasses('6CE-A');
+      populateClasses(divScope === '6F' ? '6CE-F' : '6CE-A');
       return;
     }
     const sems = isOdd ? [1, 3, 5, 7] : [2, 4, 6, 8];
@@ -244,6 +244,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function populateClasses(preferredClass) {
     if (!semesterSelect || !classSelect) return;
+    if (divScope === '6F') {
+      classSelect.innerHTML = '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>';
+      classSelect.value = '6CE-F';
+      return;
+    }
     if (divScope === '6A') {
       classSelect.innerHTML = `
         <option value="6CE-A">6CE-A</option>
