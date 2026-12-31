@@ -151,6 +151,42 @@ const CURRICULUM_DATA = {
       { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5', subject: 'AIML (HS)' }
     ],
     Saturday: []
+  },
+  '6AIML/DS-F': {
+    Monday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (Library) / DM (VB)/EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'LIBRARY' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1', subject: 'AI/ML (CP)' }
+    ],
+    Tuesday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1', subject: 'AI/ML (CP)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 2 • Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (Library) / DM (VB)/EC (RKI)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 3 • Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (Library) / DM (VB)/EC (RKI)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 4 • LL2', subject: 'React (BP)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 5 • LL2', subject: 'React (BP)' }
+    ],
+    Wednesday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1', subject: 'React (JMK)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 2 • LL1/LL2', subject: '.NET (PJT)/ ADV. JAVA (NC)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 3 • 219', subject: 'TOC (MS)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 4 • 219', subject: 'TOC (MS)' }
+    ],
+    Thursday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1', subject: 'AI/ML (HS)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 2 • LL3', subject: 'PD (BNK) / DM (Library)/EC (Library)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 3 • LL3', subject: 'Library' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 4 • LL1/LL2', subject: '.NET (BD)/ ADV. JAVA (NC)' }
+    ],
+    Friday: [
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • 217', subject: 'Library' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • 217', subject: 'TOC (MS)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL4', subject: 'PD (BNK) / DM (Library)/EC (Library)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL4', subject: 'PD (BNK) / DM (Library)/EC (Library)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1', subject: 'React (JMK)' }
+    ],
+    Saturday: []
   }
 };
 
@@ -219,11 +255,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const semNum = semesterSelect.value || '5';
     const ceB = `${semNum}CE-B`;
     const itB = `${semNum}IT-B`;
+    const extraSem6 = semNum === '6' ? '<option value="6CE-F">6CE-F (6AIML/DS-F)</option>' : '';
     classSelect.innerHTML = `
       <option value="${ceB}">${ceB}</option>
       <option value="${itB}">${itB}</option>
+      ${extraSem6}
     `;
-    classSelect.value = preferredClass === itB ? itB : ceB;
+    classSelect.value = (semNum === '6' && preferredClass === '6CE-F') ? '6CE-F' : (preferredClass === itB ? itB : ceB);
   }
 
   const params = new URLSearchParams(window.location.search);
@@ -297,7 +335,9 @@ function renderTimetable() {
     if (pdfDateEl) pdfDateEl.textContent = `(Uploaded ${uploadedMeta.uploadedAt})`;
   } else {
     if (pdfNameEl) {
-      if (selectedClass === '6CE-A' || selectedClass === '6IT-A') {
+      if (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F') {
+        pdfNameEl.textContent = '6CE-F.pdf';
+      } else if (selectedClass === '6CE-A' || selectedClass === '6IT-A') {
         pdfNameEl.textContent = '6CE_IT-A.pdf';
       } else if (selectedClass === '5CE-B' || selectedClass === '6CE-B' || selectedClass === '6IT-B') {
         pdfNameEl.textContent = '6CE_IT-B.pdf';
@@ -319,19 +359,23 @@ function renderTimetable() {
       downloadSqlLink.href = URL.createObjectURL(blob);
       downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
     } else {
-      const sqlFile = (selectedClass === '6CE-A' || selectedClass === '6IT-A')
-        ? '6CE-A_timetable.sql'
-        : `${selectedClass}_timetable.sql`;
+      const sqlFile = (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F')
+        ? '6CE-F_timetable.sql'
+        : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
+          ? '6CE-A_timetable.sql'
+          : `${selectedClass}_timetable.sql`;
       downloadSqlLink.href = sqlFile;
       downloadSqlLink.setAttribute('download', sqlFile);
     }
   }
 
-  const schedule = (selectedClass === '6CE-A' || selectedClass === '6IT-A')
-    ? CURRICULUM_DATA['6CE/IT-A']
-    : (selectedClass === '6CE-B' || selectedClass === '6IT-B')
-      ? CURRICULUM_DATA['6CE/IT-B']
-      : (selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B']);
+  const schedule = (selectedClass === '6CE-F' || selectedClass === '6AIML/DS-F')
+    ? CURRICULUM_DATA['6AIML/DS-F']
+    : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
+      ? CURRICULUM_DATA['6CE/IT-A']
+      : (selectedClass === '6CE-B' || selectedClass === '6IT-B')
+        ? CURRICULUM_DATA['6CE/IT-B']
+        : (selectedClass.includes('IT') ? CURRICULUM_DATA['5IT-B'] : CURRICULUM_DATA['5CE-B']);
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const todayName = dayNames[new Date().getDay()];
   const weekDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
