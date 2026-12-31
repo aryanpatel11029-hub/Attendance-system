@@ -288,6 +288,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const now = new Date();
+  const greetingEl = document.getElementById('greetingHeading');
+  if (greetingEl) {
+    const hr = now.getHours();
+    if (hr >= 5 && hr < 12) {
+      greetingEl.textContent = 'Good morning, CR! 👋';
+    } else if (hr >= 12 && hr < 17) {
+      greetingEl.textContent = 'Good afternoon, CR! ☀️';
+    } else if (hr >= 17 && hr < 21) {
+      greetingEl.textContent = 'Good evening, CR! 🌆';
+    } else {
+      greetingEl.textContent = 'Good night, CR! 🌙';
+    }
+  }
   const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const dayAbbrs = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
   const monthNames = [
