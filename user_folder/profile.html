@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://unpkg.com https://www.gstatic.com 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://*.firebaseio.com; object-src 'none'; base-uri 'self';">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Profile - Academic Portal</title>
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
@@ -158,6 +158,37 @@
               <button type="button" id="resetProfileBtn" class="btn-outline-sm">Reset to Default</button>
             </div>
           </form>
+
+          <hr style="border: none; border-top: 1px solid var(--border-color); margin: 8px 0;">
+
+          <div class="panel-header">
+            <div class="panel-title">
+              <i data-lucide="shield-check" style="width: 18px; height: 18px; color: #4f46e5;"></i>
+              Change Password (Firebase Auth)
+            </div>
+          </div>
+
+          <div id="pwMessage" class="status-msg"></div>
+
+          <form id="changePasswordForm" class="pw-form">
+            <div class="form-group">
+              <label for="currentPw">Current Password</label>
+              <input type="password" id="currentPw" placeholder="Enter current password" required>
+            </div>
+            <div class="profile-form-grid">
+              <div class="form-group">
+                <label for="newPw">New Password (min 8 chars)</label>
+                <input type="password" id="newPw" minlength="8" placeholder="Enter new password" required>
+              </div>
+              <div class="form-group">
+                <label for="confirmPw">Confirm New Password</label>
+                <input type="password" id="confirmPw" minlength="8" placeholder="Confirm new password" required>
+              </div>
+            </div>
+            <div class="quick-btn-row">
+              <button type="submit" class="btn-primary-sm">Update Password in Firebase</button>
+            </div>
+          </form>
         </section>
       </div>
     </main>
@@ -174,7 +205,10 @@
     </footer>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="../admin_folder/firebase_config.js?v=2"></script>
   <script src="../admin_folder/students_6sem.js?v=7"></script>
-  <script src="profile.js?v=3"></script>
+  <script src="profile.js?v=4"></script>
 </body>
 </html>

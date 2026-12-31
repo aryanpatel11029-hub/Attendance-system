@@ -189,4 +189,58 @@ document.addEventListener('DOMContentLoaded', async () => {
       showProfileMsg('Profile reset to default values.', true);
     });
   }
+
+  // Change Password (Firebase Auth)
+  const changePwForm = document.getElementById('changePasswordForm');
+  const pwMsg = document.getElementById('pwMessage');
+
+  function showPwMsg(text, isSuccess) {
+    if (!pwMsg) return;
+    pwMsg.textContent = text;
+    pwMsg.className = `status-msg ${isSuccess ? 'success' : 'error'}`;
+  }
+
+  if (changePwForm) {
+    changePwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const currentPw = document.getElementById('currentPw').value;
+      const newPw = document.getElementById('newPw').value;
+      const confirmPw = document.getElementById('confirmPw').value;
+
+      if (newPw.length < 8) {
+        showPwMsg('New password must be at least 8 characters.', false);
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showPwMsg('New passwords do not match.', false);
+        return;
+      }
+
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        const fbUser = firebase.auth().currentUser;
+        if (!fbUser) {
+          showPwMsg('Firebase session not active. Please sign out and sign in with your Firebase password first.', false);
+          return;
+        }
+        try {
+          const cred = firebase.auth.EmailAuthProvider.credential(fbUser.email, currentPw);
+          await fbUser.reauthenticateWithCredential(cred);
+          await fbUser.updatePassword(newPw);
+          localStorage.removeItem(`portal_pw_hash_${emailHash}`);
+          changePwForm.reset();
+          showPwMsg('Password updated in Firebase Auth successfully!', true);
+        } catch (err) {
+          const code = err?.code || '';
+          if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
+            showPwMsg('Current password is incorrect.', false);
+          } else {
+            showPwMsg(err?.message || 'Failed to update password in Firebase.', false);
+          }
+        }
+        return;
+      }
+
+      showPwMsg('Firebase Auth is not loaded on this page.', false);
+    });
+  }
 });
