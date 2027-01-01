@@ -117,38 +117,44 @@ const CURRICULUM_DATA = {
   },
   '6CE/IT-A': {
     Monday: [
-      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1/LL2', subject: '.NET (BD)' },
-      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1/LL2', subject: 'ADV. JAVA (NC)' },
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
       { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3/Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (BNK) / DM (VB) / EC (RKI)' },
-      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL3/Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'Library' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • Library', subject: 'Library' },
       { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL10', subject: 'CCT (T&P Department)' },
       { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL10', subject: 'CCT (T&P Department)' }
     ],
     Tuesday: [
       { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL8', subject: 'TOC (MS)' },
-      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • 219', subject: 'AIML (CP)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL8', subject: 'TOC (MS)' },
       { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3/Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (BNK) / DM (VB) / EC (RKI)' },
-      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL1/LL2', subject: '.NET (PJT)/ ADV. JAVA (NC)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL3/Environment Lab (1st Floor) / Machine Lab (Ground Floor)', subject: 'PD (BNK) / DM (VB) / EC (RKI)' },
       { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL2', subject: 'CCT (T&P Department)' },
-      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL10', subject: 'React (JMK)' }
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL2', subject: 'CCT (T&P Department)' }
     ],
     Wednesday: [
-      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL2', subject: 'TOC (MS)' },
-      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 2 • LL8', subject: 'PD (BNK) / DM (VB) / EC (RKI)' },
-      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 3 • LL1/LL2', subject: 'CCT (T&P Department)' }
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL8', subject: 'AIML (CP)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL8', subject: 'AIML (CP)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL1/LL2', subject: '.NET (PJT) / ADV. JAVA (NC)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL1/LL2', subject: 'PD (BNK) / DM (VB) / EC (RKI)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL10', subject: 'React (JMK)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL10', subject: 'React (JMK)' }
     ],
     Thursday: [
-      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • 219', subject: 'React (SMS)' },
-      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • 219', subject: 'React (SMS)' },
-      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3', subject: 'AIML (CP)' },
-      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 4 • LL8', subject: '.NET (BD) / ADV. JAVA (NC)' }
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • LL2', subject: 'React (SMS)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • LL2', subject: 'React (SMS)' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL8', subject: 'AIML (CP)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL8', subject: 'AIML (CP)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL1/LL2', subject: '.NET (BD) / ADV. JAVA (NC)' }
     ],
     Friday: [
-      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1', subject: 'TOC (MS)' },
-      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2', subject: 'Library' },
-      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3', subject: 'React (SMS)' },
-      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4', subject: 'React (SMS)' },
-      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5', subject: 'AIML (HS)' }
+      { slot: '08:00 AM - 08:55 AM', type: 'Lecture 1 • 219', subject: 'TOC (MS)' },
+      { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • 219', subject: 'Library' },
+      { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL3', subject: 'React (SMS)' },
+      { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL3', subject: 'React (SMS)' },
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL8', subject: 'AIML (HS)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL8', subject: 'AIML (HS)' }
     ],
     Saturday: []
   },
@@ -184,7 +190,8 @@ const CURRICULUM_DATA = {
       { slot: '08:55 AM - 09:45 AM', type: 'Lecture 2 • 217', subject: 'TOC (MS)' },
       { slot: '10:00 AM - 10:50 AM', type: 'Lecture 3 • LL4', subject: 'PD (BNK) / DM (Library)/EC (Library)' },
       { slot: '10:50 AM - 11:40 AM', type: 'Lecture 4 • LL4', subject: 'PD (BNK) / DM (Library)/EC (Library)' },
-      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1', subject: 'React (JMK)' }
+      { slot: '12:30 PM - 01:20 PM', type: 'Lecture 5 • LL1', subject: 'React (JMK)' },
+      { slot: '01:20 PM - 02:10 PM', type: 'Lecture 6 • LL1', subject: 'React (JMK)' }
     ],
     Saturday: []
   }

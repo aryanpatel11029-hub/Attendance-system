@@ -127,4 +127,7 @@ VALUES
  'Lecture 4', 'PD (BNK) / DM (Library)/EC (Library)', 'LL4'),
 
 ('6AIML/DS-F', 'Friday', '12:30 PM - 01:20 PM',
- 'Lecture 5', 'React (JMK)', 'LL1');
+ 'Lecture 5', 'React (JMK)', 'LL1'),
+
+('6AIML/DS-F', 'Friday', '01:20 PM - 02:10 PM',
+ 'Lecture 6', 'React (JMK)', 'LL1');

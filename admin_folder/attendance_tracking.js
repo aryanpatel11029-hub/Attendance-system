@@ -773,37 +773,35 @@ const DAILY_REPORT_SECTIONS = {
 
 const DAILY_REPORT_SECTIONS_A = {
   Monday: [
-    { title: 'Lecture 1 — .NET (Faculty: BD)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'NET' },
-    { title: 'Lecture 2 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'JAVA' },
+    { title: 'Lectures 1, 2 — .NET (Faculty: BD)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'NET' },
+    { title: 'Lectures 1, 2 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'JAVA' },
     { title: 'Lecture 3 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
     { title: 'Lecture 4 — Library', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
     { title: 'Lectures 5, 6 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
   ],
   Tuesday: [
-    { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
-    { title: 'Lecture 2 — AIML (Faculty: CP)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
-    { title: 'Lecture 3 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
-    { title: 'Lecture 4 — .NET (Faculty: PJT)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'NET' },
-    { title: 'Lecture 4 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'JAVA' },
-    { title: 'Lecture 5 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' },
-    { title: 'Lecture 6 — React (Faculty: JMK)', lectures: ['Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
+    { title: 'Lectures 1, 2 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lectures 3, 4 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — CCT (Faculty: T&P Department)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
   ],
   Wednesday: [
-    { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
-    { title: 'Lecture 2 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
-    { title: 'Lecture 3 — CCT (Faculty: T&P Department)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' }
+    { title: 'Lectures 1, 2 — AIML (Faculty: CP)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
+    { title: 'Lecture 3 — .NET (Faculty: PJT)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'NET' },
+    { title: 'Lecture 3 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'JAVA' },
+    { title: 'Lecture 4 — PD (BNK) / DM (VB) / EC (RKI)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — React (Faculty: JMK)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
   ],
   Thursday: [
     { title: 'Lectures 1, 2 — React (Faculty: SMS)', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
-    { title: 'Lecture 3 — AIML (Faculty: CP)', lectures: ['Lecture 3', 'Lecture 3 & 4'], filter: 'ALL' },
-    { title: 'Lecture 4 — .NET (Faculty: BD)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'NET' },
-    { title: 'Lecture 4 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 4', 'Lecture 3 & 4'], filter: 'JAVA' }
+    { title: 'Lectures 3, 4 — AIML (Faculty: CP)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
+    { title: 'Lectures 5, 6 — .NET (Faculty: BD)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'NET' },
+    { title: 'Lectures 5, 6 — ADV. JAVA (Faculty: NC)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'JAVA' }
   ],
   Friday: [
     { title: 'Lecture 1 — TOC (Faculty: MS)', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
     { title: 'Lecture 2 — Library', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
     { title: 'Lectures 3, 4 — React (Faculty: SMS)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
-    { title: 'Lecture 5 — AIML (Faculty: HS)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+    { title: 'Lectures 5, 6 — AIML (Faculty: HS)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
   ],
   Saturday: [
     { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
@@ -844,7 +842,7 @@ const DAILY_REPORT_SECTIONS_F = {
     { title: 'Lecture 1 — Library', lectures: ['Lecture 1', 'Lecture 1 & 2'], filter: 'ALL' },
     { title: 'Lecture 2 — TOC (Faculty: MS)', lectures: ['Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
     { title: 'Lectures 3, 4 — PD (BNK) / DM (Library) / EC (Library)', lectures: ['Lecture 3', 'Lecture 4', 'Lecture 3 & 4'], filter: 'ALL' },
-    { title: 'Lecture 5 — React (Faculty: JMK)', lectures: ['Lecture 5', 'Lecture 5 & 6'], filter: 'ALL' }
+    { title: 'Lectures 5, 6 — React (Faculty: JMK)', lectures: ['Lecture 5', 'Lecture 6', 'Lecture 5 & 6'], filter: 'ALL' }
   ],
   Saturday: [
     { title: 'Lectures 1, 2', lectures: ['Lecture 1', 'Lecture 2', 'Lecture 1 & 2'], filter: 'ALL' },
