@@ -465,12 +465,16 @@ function renderTimetable() {
       downloadSqlLink.href = URL.createObjectURL(blob);
       downloadSqlLink.setAttribute('download', uploadedMeta.sqlFileName || `${selectedClass}_timetable.sql`);
     } else {
-      const sqlFile = (selectedClass === '6CE-F' || selectedClass === '6IT-F' || selectedClass === '6AIML/DS-F')
-        ? '6CE-F_timetable.sql'
-        : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
-          ? '6CE-A_timetable.sql'
-          : `${selectedClass}_timetable.sql`;
-      downloadSqlLink.href = sqlFile;
+      const sqlFile = (selectedClass === '6CE-G' || selectedClass === '6IT-G' || selectedClass === '6CE/IT-G')
+        ? '6CE-G_timetable.sql'
+        : (selectedClass === '6CE-C' || selectedClass === '6IT-C' || selectedClass === '6CE/IT-C')
+          ? '6CE-C_timetable.sql'
+          : (selectedClass === '6CE-F' || selectedClass === '6IT-F' || selectedClass === '6AIML/DS-F')
+            ? '6CE-F_timetable.sql'
+            : (selectedClass === '6CE-A' || selectedClass === '6IT-A')
+              ? '6CE-A_timetable.sql'
+              : `${selectedClass}_timetable.sql`;
+      downloadSqlLink.href = `../sql_folder/${sqlFile}`;
       downloadSqlLink.setAttribute('download', sqlFile);
     }
   }
