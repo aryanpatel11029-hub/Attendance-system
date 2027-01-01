@@ -525,8 +525,12 @@ document.addEventListener('DOMContentLoaded', () => {
       ${sem === '6' ? `
         <option value="6CE-A">6CE-A</option>
         <option value="6IT-A">6IT-A</option>
+        <option value="6CE-C">6CE-C</option>
+        <option value="6IT-C">6IT-C</option>
         <option value="6CE-F">6CE-F</option>
         <option value="6IT-F">6IT-F</option>
+        <option value="6CE-G">6CE-G</option>
+        <option value="6IT-G">6IT-G</option>
         <option value="PD Batch 1">PD Batch 1 (6CE-B: 1-35)</option>
         <option value="PD Batch 2">PD Batch 2 (6CE-B: 36-50 &amp; 6IT-B: 1-17)</option>
         <option value=".NET - 6CE-B">.NET — 6CE-B</option>

@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
         [2, 4, 6, 8].map((s) => {
           const base = `<option value="${s}CE-B"${s === 6 ? ' selected' : ''}>${s}CE-B (Sem ${s} - Even)</option><option value="${s}IT-B">${s}IT-B (Sem ${s} - Even)</option>`;
           if (s === 6) {
-            return base + `<option value="6CE-A">6CE-A (Sem 6 - Div A)</option><option value="6IT-A">6IT-A (Sem 6 - Div A)</option><option value="6CE-F">6CE-F (Sem 6 - Div F)</option><option value="6IT-F">6IT-F (Sem 6 - Div F)</option>`;
+            return base + `<option value="6CE-A">6CE-A (Sem 6 - Div A)</option><option value="6IT-A">6IT-A (Sem 6 - Div A)</option><option value="6CE-C">6CE-C (Sem 6 - Div C)</option><option value="6IT-C">6IT-C (Sem 6 - Div C)</option><option value="6CE-F">6CE-F (Sem 6 - Div F)</option><option value="6IT-F">6IT-F (Sem 6 - Div F)</option><option value="6CE-G">6CE-G (Sem 6 - Div G)</option><option value="6IT-G">6IT-G (Sem 6 - Div G)</option>`;
           }
           return base;
         }).join('') +
@@ -217,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .map((s) => {
           const base = `<option value="${s}CE-B">${s}CE-B</option><option value="${s}IT-B">${s}IT-B</option>`;
           if (s === 6) {
-            return base + `<option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option><option value="6CE-F">6CE-F</option><option value="6IT-F">6IT-F</option>`;
+            return base + `<option value="6CE-A">6CE-A</option><option value="6IT-A">6IT-A</option><option value="6CE-C">6CE-C</option><option value="6IT-C">6IT-C</option><option value="6CE-F">6CE-F</option><option value="6IT-F">6IT-F</option><option value="6CE-G">6CE-G</option><option value="6IT-G">6IT-G</option>`;
           }
           return base;
         })
